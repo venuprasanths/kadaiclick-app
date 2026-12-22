@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KadaiClick.in — Your Shop, Online! (Phase 5-12 preview)</title>
+<meta name="theme-color" content="#FFB703">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--yellow:#FFB703;--orange:#FF8A00;--ink:#14102B;--navy:#0B1116;--cream:#FFF8EA;--green:#128C4A;--red:#C62828;--mut:#5b5566;--line:#FFE1A8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);font-size:17px;line-height:1.45}
+header{position:sticky;top:0;z-index:9;background:var(--navy);color:#FFF7E8;display:flex;align-items:center;gap:8px;padding:10px 12px}
+header img{width:40px;height:40px;border-radius:10px}header b{font-size:19px;flex:1}
+.icbtn{width:44px;height:44px;border-radius:50%;border:0;font-size:19px;cursor:pointer;background:#fff}
+main{max-width:640px;margin:auto;padding:16px 16px 118px}
+.screen{display:none}.screen.on{display:block}
+.offer{background:linear-gradient(120deg,var(--yellow),var(--orange));border-radius:20px;padding:20px}
+.offer h1{margin:0 0 6px;font-size:30px}.offer .price{font-size:44px;font-weight:900;line-height:1}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.chip{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 6px;text-align:center;font-weight:700;cursor:pointer;min-height:64px;font-size:16px}
+.chip.sel{border-color:var(--orange);background:#FFF1D6}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px rgba(20,16,43,.08)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;background:var(--yellow);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:8px 0}
+.btn.green{background:var(--green);color:#fff}.btn.dark{background:var(--navy);color:#FFF7E8}.btn.ghost{background:#fff;border:2px solid var(--line)}.btn.danger{background:#fff;color:var(--red);border:2px solid #f3c2c2}
+.btn:disabled{opacity:.45}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;z-index:9}
+nav button{flex:1;padding:10px 2px 14px;border:0;background:none;font-size:13px;font-weight:700;cursor:pointer;min-height:60px}
+nav button.on{color:#E65100}
+#fab{position:fixed;right:16px;bottom:92px;z-index:8;background:var(--orange);color:var(--ink);border:0;border-radius:999px;padding:15px 20px;font-weight:900;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:15px;border:2px solid #ddd;border-radius:14px;font-size:17px;background:#fff;font-family:inherit}
+.err{color:var(--red);font-size:14px;min-height:18px}.ok{color:var(--green);font-weight:700}
+.badge{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.badge.demo,.badge.sample{background:var(--orange);color:var(--ink)}.badge.pend{background:#eee;color:var(--ink)}
+.qchip{display:inline-block;margin:5px 4px;padding:11px 14px;border-radius:999px;border:2px solid var(--yellow);background:#fff;font-weight:700;cursor:pointer}
+.bubble{background:#FFF1D6;border-radius:16px;padding:14px;margin:10px 0}
+.plan{border:2px solid var(--line)}.plan.hot{border-color:var(--orange)}.plan .p{font-size:32px;font-weight:900}
+#install{display:none}small{color:var(--mut)}ul{padding-left:20px;line-height:1.7}
+.note{background:#FFF1D6;border:2px dashed var(--orange);border-radius:16px;padding:14px;margin:12px 0}
+.tl{margin:8px 0 0;padding:0;list-style:none}
+.tl li{position:relative;padding:0 0 20px 34px;color:var(--mut)}
+.tl li:before{content:"";position:absolute;left:8px;top:4px;width:14px;height:14px;border-radius:50%;background:#ddd;border:2px solid #fff;box-shadow:0 0 0 2px #ddd}
+.tl li:after{content:"";position:absolute;left:14px;top:24px;bottom:0;width:3px;background:#eee}
+.tl li:last-child:after{display:none}
+.tl li.done{color:var(--ink);font-weight:700}.tl li.done:before{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tl li.now{color:var(--ink);font-weight:800}.tl li.now:before{background:var(--yellow);box-shadow:0 0 0 3px var(--orange)}
+.stars{display:flex;gap:6px;margin:8px 0}.stars button{flex:1;font-size:30px;padding:8px 0;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;color:#bbb}
+.stars button.on{color:var(--orange);border-color:var(--orange);background:#FFF1D6}
+.row{display:flex;gap:10px}.row>*{flex:1}.amt{font-size:36px;font-weight:900}
+:focus-visible{outline:3px solid #0E7C86;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.bellwrap{position:relative}.bdg{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.notif{border-left:6px solid var(--yellow)}.notif.unread{background:#FFF6DE}.notif small{color:var(--mut)}
+.switch{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3e7cf}
+.switch b{flex:1}.switch input{width:26px;height:26px;accent-color:var(--orange)}
+.codebox{font-size:28px;font-weight:900;letter-spacing:2px;text-align:center;background:var(--navy);color:var(--yellow);border-radius:16px;padding:18px;margin:12px 0}
+.coupon{border:2px dashed var(--orange);background:#FFF6DE}.coupon .cc{font-size:22px;font-weight:900;letter-spacing:1px}
+.chatbox{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.msg{max-width:85%;padding:12px 14px;border-radius:18px;line-height:1.4}
+.msg.me{align-self:flex-end;background:var(--yellow);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:#fff;border:2px solid var(--line);border-bottom-left-radius:4px}
+.msg small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+.typing{align-self:flex-start;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 16px;color:var(--mut)}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1}.chatrow button{width:auto;padding:0 22px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0}.bar-row span{flex:0 0 130px;font-weight:700;font-size:14px}
+.bar{flex:1;background:#f3e7cf;border-radius:999px;height:18px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 4px 18px rgba(20,16,43,.08)}
+.stat b{font-size:30px;display:block}
+.p3grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.p3card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;font-size:16px;font-weight:800;cursor:pointer;min-height:76px}
+.p3card small{display:block;font-weight:400;color:var(--mut);margin-top:4px}
+
+/* phase5-12 */
+body.dark{background:#0B1116;color:#FFF7E8}
+body.dark .card,body.dark .chip,body.dark input,body.dark select,body.dark textarea{background:#16202a;color:#FFF7E8;border-color:#33424f}
+body.dark nav{background:#101922;color:#FFF7E8}body.dark nav button{color:#FFF7E8}
+body.dark .btn.ghost{background:#16202a;color:#FFF7E8}
+.phasegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phasecard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;font-size:16px;min-height:92px}
+.phasecard b{display:block;font-size:18px;margin:4px 0}
+body.dark .phasecard{background:#16202a;color:#FFF7E8;border-color:#33424f}
+.tag{display:inline-block;background:#FFF1D6;color:#8a4b00;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
+body.dark .tag{background:#3a2a12;color:#FFD27a}
+iframe.preview{width:100%;height:480px;border:2px solid var(--line);border-radius:16px;background:#fff}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}.rowbtns .btn{flex:1;min-width:140px}
+.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;margin:8px 0}
+body.dark .check{background:#16202a}.check input{width:24px;height:24px;flex:0 0 auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+.switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.switchrow input{width:28px;height:28px}
+img.draft{width:100%;border-radius:16px;margin:10px 0}
+</style></head><body>
+<header><img src="icons/icon-192.png" alt="KadaiClick logo"><b>KadaiClick.in</b>
+<span class="bellwrap"><button class="icbtn" aria-label="Notifications" onclick="go('notifications')">🔔</button><span class="bdg" id="bellBadge" style="display:none">0</span></span>
+<button class="icbtn" aria-label="Profile / Login" onclick="go(user()?'profile':'login')">👤</button>
+<button class="icbtn" aria-label="Call" onclick="location.href='tel:+917598668385'">📞</button>
+<button class="icbtn" aria-label="WhatsApp" onclick="wa('Hello, I want a free demo')">💬</button></header>
+<main>
+<button id="install" class="btn dark">📲 Install the app</button>
+
+<section id="s-home" class="screen on">
+ <div class="offer" id="offerCard"><h1>Your shop, online!</h1>
+ <div class="price">₹100</div><p><b>One-page website</b> — Until Dec 31, 2026 only. Domain + hosting separate.</p>
+ <p id="countdown" style="font-weight:800"></p>
+ <button class="btn dark" onclick="go('demo')">Get a free demo →</button></div>
+ <h2>What type of shop do you have?</h2><div class="grid" id="shopGrid"></div>
+ <h2>Services</h2>
+ <div class="card"><b>🌐 Website creation</b><p>A website that looks great on mobile and computer, in your shop's name.</p></div>
+ <div class="card"><b>📍 Google Business Profile</b><p>Your shop shows up in "near me" searches.</p></div>
+ <div class="card"><b>📣 Google Ads</b><p>We show your shop first to customers who are searching.</p></div>
+ <div class="card"><b>📸 Instagram Ads</b><p>People in your area see your shop offer on their phones.</p></div>
+ <h2>How it works</h2>
+ <div class="card"><b>1.</b> See a free demo<br><br><b>2.</b> Order only if you like it<br><br><b>3.</b> Website ready in 2–3 days<br><br><b>4.</b> Track your order in this app</div>
+
+ <h2>More for you</h2>
+ <div class="p3grid">
+  <button class="p3card" onclick="go('notifications')">🔔 Notifications<small>Order updates and offers</small></button>
+  <button class="p3card" onclick="go('referral')">🎁 Refer a shop<small>Share KadaiClick, get rewarded</small></button>
+  <button class="p3card" onclick="go('coupons')">🏷️ Coupons<small>Offers saved in your wallet</small></button>
+  <button class="p3card" onclick="go('chat')">💬 Chat support<small>Ask us anything, any time</small></button>
+ </div>
+ <div id="homeReviews"></div>
+ <button class="btn" onclick="go('work')">See real work</button>
+</section>
+
+<section id="s-work" class="screen"><h2>Real Work</h2>
+ <div class="card"><span class="badge">LIVE</span><h3>Aura Mobiles, Sungam</h3><p>Mobile shop website — products, offers, service, contact.</p><a class="btn" href="https://auramobiles.vercel.app" target="_blank" rel="noopener">View website</a></div>
+ <div class="card"><span class="badge">LIVE</span><h3>Style Zone 43 Salon, Kurichi</h3><p>Salon website — booking, services, photos.</p><a class="btn" href="https://style-zone-43-salon.pages.dev" target="_blank" rel="noopener">View website</a></div>
+ <div class="card"><span class="badge demo">DEMO</span><h3>Ten Digit Mobiles, Gandhipuram</h3><p>Sample demo website.</p><a class="btn" href="https://ten-digit-mobiles-demo.pages.dev" target="_blank" rel="noopener">View demo</a></div>
+ <div id="workReviews"></div>
+</section>
+
+<section id="s-plans" class="screen"><h2>Plans</h2>
+ <div class="card plan hot"><h3>Launch Offer</h3><div class="p">₹100</div><ul><li>One page website</li><li>Photo, price, timing</li><li>WhatsApp + call button, map link</li></ul><button class="btn" onclick="pickPlan('Launch Offer',100)">Free demo first</button></div>
+ <div class="card plan"><h3>Starter</h3><div class="p">₹4,999</div><ul><li>One page website</li><li>Google Business Profile</li><li>WhatsApp button, basic SEO</li></ul><button class="btn ghost" onclick="pickPlan('Starter',4999)">Choose Starter</button></div>
+ <div class="card plan"><h3>Growth</h3><div class="p">₹9,999</div><ul><li>5 pages website</li><li>Google Business Profile + Instagram setup</li><li>Offer + gallery pages</li></ul><button class="btn ghost" onclick="pickPlan('Growth',9999)">Choose Growth</button></div>
+ <div class="card plan"><h3>Ads Management</h3><div class="p">₹4,999<small>/month</small></div><ul><li>Google + Instagram ads</li><li>Weekly report</li><li>Ad budget separate</li></ul>
+ <label>Daily ad budget: ₹<span id="adVal">200</span></label>
+ <input type="range" id="adRange" min="100" max="2000" step="50" value="200">
+ <p id="adTotal" style="font-weight:800"></p></div>
+ <div class="note"><b>Payment:</b> first see the free demo. Pay only if you like it — advance after approval, balance after delivery, through a secure payment link on WhatsApp. No card details are stored in this app.</div>
+</section>
+
+<section id="s-demo" class="screen"><h2>Free Demo Request</h2>
+ <p>Share your details and we will prepare a demo and send it on WhatsApp. Pay only if you like it. No login needed.</p>
+ <label>Shop name</label><input id="f-shop" autocomplete="organization">
+ <label>Area / Town</label><input id="f-area">
+ <label>Mobile number (10 digit)</label><input id="f-phone" inputmode="numeric" maxlength="10" autocomplete="tel">
+ <label>Shop type</label><select id="f-type"></select>
+ <label>Plan</label><select id="f-plan"><option value="Launch Offer|100">Launch Offer — ₹100</option><option value="Starter|4999">Starter — ₹4,999</option><option value="Growth|9999">Growth — ₹9,999</option></select>
+
+ <label>Coupon code (if you have one)</label>
+ <div class="row"><input id="f-coupon" placeholder="e.g. SAMPLE10" style="text-transform:uppercase"><button class="btn ghost" style="margin:0" onclick="applyCouponUI()">Apply</button></div>
+ <p id="couponMsg"></p>
+ <label>Referral code (friend's code, optional)</label><input id="f-ref" placeholder="e.g. KC-ABC123" style="text-transform:uppercase">
+ <label style="font-weight:400"><input type="checkbox" id="f-consent" style="width:auto"> You may contact me on WhatsApp / call</label>
+ <div class="err" id="f-err"></div>
+ <button class="btn" onclick="submitDemo()">Request demo →</button>
+</section>
+
+<section id="s-success" class="screen"><div class="card" style="text-align:center">
+ <div style="font-size:60px">✅</div><h2>Thank you!</h2>
+ <p id="successText">Your demo request is ready. Confirm on WhatsApp and we will send your demo soon.</p>
+ <button class="btn green" id="successWa">Confirm on WhatsApp</button>
+ <button class="btn" onclick="go('orders')">Track my order</button>
+ <button class="btn ghost" onclick="go('home')">Go to Home</button></div>
+</section>
+
+<section id="s-login" class="screen"><h2>Login</h2>
+ <div class="card">
+  <button class="btn ghost" id="g-btn" onclick="googleLogin()" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0">
+   <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+   Continue with Google</button>
+  <div class="err" id="g-err"></div>
+  <p><small id="g-status"></small></p>
+ </div>
+ <div class="card">
+  <h3>📱 Login with WhatsApp code</h3>
+  <p><small>Enter your WhatsApp number. We will send a 6-digit code on WhatsApp.</small></p>
+  <label>Your name (optional)</label><input id="w-name" autocomplete="name" placeholder="e.g. Kumar">
+  <label>WhatsApp number</label>
+  <div style="display:flex;gap:8px;align-items:stretch"><span style="display:flex;align-items:center;padding:0 12px;border:1px solid #33404d;border-radius:10px;font-weight:800">+91</span>
+  <input id="w-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" style="flex:1"></div>
+  <div class="err" id="w-err"></div>
+  <button class="btn green" id="w-send" onclick="waSendCode()">Send code on WhatsApp</button>
+  <div id="w-codebox" style="display:none">
+   <label>Enter 6-digit code</label>
+   <input id="w-code" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="• • • • • •" style="letter-spacing:8px;text-align:center;font-size:22px;font-weight:800">
+   <div class="err" id="w-code-err"></div>
+   <button class="btn" onclick="waVerifyCode()">Verify &amp; login</button>
+   <button class="btn ghost" id="w-resend" onclick="waSendCode(true)">Resend code</button>
+  </div>
+  <p><small id="w-status"></small></p>
+ </div>
+ <div class="card">
+  <h3>✉️ Login with email</h3>
+  <label>Your name</label><input id="l-name" autocomplete="name">
+  <label>Email</label><input id="l-email" type="email" autocomplete="email">
+  <label>Password</label><input id="l-pass" type="password" autocomplete="current-password">
+  <div class="err" id="l-err"></div>
+  <button class="btn" onclick="emailLogin(false)">Login</button>
+  <button class="btn ghost" onclick="emailLogin(true)">Create account</button>
+  <button class="btn dark" onclick="go('home')">Continue as guest</button>
+  <p><small>Guest can always request a free demo — login is never forced. Preview note: accounts are saved only on this phone until secure Firebase login is connected with approval. No password or code is sent anywhere in this preview.</small></p>
+ </div>
+</section>
+
+<section id="s-profile" class="screen"><h2>My Profile</h2><div id="profileBox"></div></section>
+
+<section id="s-orders" class="screen"><h2>My Orders</h2><div id="ordersBox"></div></section>
+
+<section id="s-order" class="screen"><button class="btn ghost" onclick="go('orders')">← My Orders</button><div id="orderBox"></div></section>
+
+<section id="s-pay" class="screen"><button class="btn ghost" onclick="go('orders')">← My Orders</button><div id="payBox"></div></section>
+
+<section id="s-review" class="screen"><button class="btn ghost" onclick="go('orders')">← My Orders</button>
+ <h2>Write a review</h2><div id="reviewBox"></div>
+</section>
+
+<section id="s-help" class="screen"><h2>Questions?</h2>
+ <div class="card"><b>💬 Chat support</b><p>Chat with us in the app for quick answers. For a human, we continue on WhatsApp.</p><button class="btn" onclick="go('chat')">Open chat support →</button></div><div id="qchips"></div><div id="answer"></div>
+ <div class="card"><b>Contact</b><p>WhatsApp / Call: 75986 68385<br>Email: venu49200@gmail.com<br>Coimbatore · All India online service</p>
+ <p><a href="https://kadaiclick.in/terms/">Terms</a> · <a href="https://kadaiclick.in/privacy/">Privacy</a></p></div>
+</section>
+
+<section id="s-notifications" class="screen"><button class="btn ghost" onclick="go('home')">← Home</button>
+ <h2>🔔 Notifications</h2>
+ <div class="card"><b>Phone notifications</b>
+  <p id="notifPermText">Allow notifications so order updates reach your phone.</p>
+  <button class="btn" onclick="askNotifPermission()">Allow notifications</button>
+  <button class="btn ghost" onclick="testNotification()">Send a test notification</button>
+  <p><small>Preview note: in-app notifications work now. Push notifications when the app is closed will switch on with secure Firebase messaging after approval — nothing is faked here.</small></p></div>
+ <div class="card"><b>What should we notify you about?</b>
+  <div class="switch"><b>Order updates</b><input type="checkbox" id="pref-orders" onchange="savePrefs()"></div>
+  <div class="switch"><b>Offers and coupons</b><input type="checkbox" id="pref-offers" onchange="savePrefs()"></div>
+  <div class="switch"><b>Tips for your shop</b><input type="checkbox" id="pref-tips" onchange="savePrefs()"></div>
+ </div>
+ <button class="btn ghost" onclick="markAllRead()">Mark all as read</button>
+ <div id="notifList"></div>
+</section>
+
+<section id="s-referral" class="screen"><button class="btn ghost" onclick="go('home')">← Home</button>
+ <h2>🎁 Refer a shop</h2>
+ <div class="card"><p>Share KadaiClick with another shop owner. When they request a demo with your code, both of you are tracked for a reward.</p>
+  <p style="text-align:center"><small>Your referral code</small></p>
+  <div class="codebox" id="myRefCode">—</div>
+  <button class="btn green" onclick="shareReferralWA()">Share on WhatsApp</button>
+  <button class="btn" onclick="shareReferral()">Share…</button>
+  <button class="btn ghost" onclick="copyRefCode()">Copy my code</button>
+  <p class="ok" id="refMsg"></p>
+  <p><small id="refRewardText"></small></p></div>
+ <div class="statgrid">
+  <div class="stat"><b id="refShares">0</b>Times shared</div>
+  <div class="stat"><b id="refOrders">0</b>Orders with my code*</div>
+ </div>
+ <p><small>*In this preview, only orders on this phone are counted. Live counting across all customers switches on with the secure backend after approval.</small></p>
+ <div class="card"><b>Got a friend's code?</b><p>Enter it in the free demo form — your friend gets credit for your order.</p>
+ <button class="btn" onclick="go('demo')">Request a free demo →</button></div>
+</section>
+
+<section id="s-coupons" class="screen"><button class="btn ghost" onclick="go('home')">← Home</button>
+ <h2>🏷️ My Coupons</h2>
+ <p>Apply a coupon in the free demo form. One coupon per order.</p>
+ <div id="couponList"></div>
+</section>
+
+<section id="s-chat" class="screen"><button class="btn ghost" onclick="go('help')">← Help</button>
+ <h2>💬 Chat support</h2>
+ <p><small>Quick answers here, any time. Need a human? Continue on WhatsApp — your chat summary goes with you.</small></p>
+ <div id="chatChips"></div>
+ <div class="chatbox" id="chatBox"></div>
+ <div class="chatrow"><input id="chatInput" placeholder="Type your question…" onkeydown="if(event.key==='Enter')sendChat()">
+ <button class="btn" style="margin:0" onclick="sendChat()">Send</button></div>
+ <button class="btn green" onclick="chatToWhatsApp()">Continue on WhatsApp with a human</button>
+ <button class="btn ghost" onclick="clearChat()">Clear chat</button>
+</section>
+
+<section id="s-analytics" class="screen"><button class="btn ghost" onclick="go('profile')">← Profile</button>
+ <h2>📊 My app activity</h2>
+ <p><small>Preview analytics on this phone only. Real business analytics for all customers will use Firebase / Google Analytics after approval.</small></p>
+ <div id="analyticsBox"></div>
+</section>
+</main>
+
+<!-- PHASE 5-12 HUB -->
+<section class="screen" id="s-more"><h2 data-en="More features" data-ta="மேலும் வசதிகள்" data-hi="और सुविधाएँ">More features</h2>
+<p><span class="tag">Phase 5–12 preview</span> Android · English default · No payment taken in this preview.</p>
+<div class="phasegrid" id="phaseGrid"></div>
+<div class="card"><b>Honest note</b><p>Features that need a server, payment gateway, Play Store account or your approval are clearly marked SAMPLE / not connected. Nothing here spends money or publishes anything.</p></div>
+</section>
+
+<section class="screen" id="s-p5"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 5 · Play Store ready kit</h2>
+<div class="card"><span class="tag">NOT PUBLISHED</span><h3>KadaiClick.in — Your Shop, Online!</h3>
+<p>Websites, Google Business Profile and ads for local shops across India. Request a free demo, track your order, chat for help.</p>
+<p><b>Launch offer:</b> one-page website ₹100 until 31 Dec 2026. Domain + hosting separate. Starter ₹4,999 · Growth ₹9,999 · Ads Management ₹4,999/month (ad budget separate).</p>
+<button class="btn" onclick="copyListing()">Copy store listing text</button><p id="p5msg" class="ok"></p></div>
+<div class="card"><h3>Release checklist</h3><div id="p5checks"></div>
+<p><small>Play Store needs Venu approval + one-time $25 developer fee. New personal accounts may need 12 testers for 14 days. This preview is an installable Android PWA, not a Play Store APK/AAB.</small></p></div>
+<div class="card"><h3>Data safety (draft)</h3><p>Collects only what you type: shop name, area, mobile, order details. No card details stored in the app. In preview, data stays on this phone until Firebase is connected with approval.</p></div>
+</section>
+
+<section class="screen" id="s-p6"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 6 · Preview, invoice, support</h2>
+<div class="card"><h3>Client website preview</h3>
+<div class="rowbtns">
+<button class="btn ghost" onclick="previewSite('https://auramobiles.vercel.app','Aura Mobiles (Live)')">Aura Mobiles</button>
+<button class="btn ghost" onclick="previewSite('https://style-zone-43-salon.pages.dev','Style Zone 43 (Live)')">Style Zone 43</button>
+<button class="btn ghost" onclick="previewSite('https://ten-digit-mobiles-demo.pages.dev','Ten Digit Mobiles (Demo)')">Ten Digit Demo</button></div>
+<p id="previewName"><b>Select a website</b></p><iframe class="preview" id="siteFrame" title="Website preview" loading="lazy"></iframe></div>
+<div class="card"><h3>Invoice download</h3><p>Uses your latest order on this phone, or a clearly labelled SAMPLE if none.</p>
+<button class="btn" onclick="downloadInvoice()">Download invoice</button></div>
+<div class="card"><h3>Support ticket</h3><label>Subject</label><input id="t-sub" placeholder="Example: Demo link not opening">
+<label>Message</label><textarea id="t-msg" rows="3"></textarea>
+<button class="btn green" onclick="createTicket()">Create ticket</button><div id="ticketList"></div></div>
+<div class="card"><h3>Offer campaign (preview)</h3><label>Campaign title</label><input id="c-title" value="₹100 launch offer">
+<label>Message</label><textarea id="c-msg" rows="2">One-page website for ₹100 until 31 Dec 2026. Domain + hosting separate.</textarea>
+<button class="btn" onclick="createCampaign()">Preview campaign notification</button>
+<p><small>Preview only on this phone. Sending to all users needs Firebase push + approval.</small></p></div>
+</section>
+
+<section class="screen" id="s-p7"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 7 · Ideas, photo draft, ads report</h2>
+<div class="card"><h3>Website idea generator</h3><p><span class="tag">PREVIEW · rule-based, not live AI</span></p>
+<label>Shop type</label><select id="idea-type"><option>Salon</option><option>Tiffin</option><option>Bakery</option><option>Mobile Shop</option><option>Clothing</option><option>Clinic</option><option>Tuition</option><option>Other</option></select>
+<label>Shop name</label><input id="idea-shop" placeholder="Your shop name">
+<button class="btn" onclick="ideaGen()">Generate ideas</button><div id="ideaOut"></div></div>
+<div class="card"><h3>Shop photo → demo draft</h3><label>Upload shop photo</label><input type="file" id="photoIn" accept="image/*" onchange="photoDraft(event)">
+<div id="draftOut"><p><small>Photo stays on this phone in preview. It is not uploaded anywhere.</small></p></div></div>
+<div class="card"><h3>Ads report dashboard</h3><p><span class="tag">SAMPLE numbers you enter</span></p>
+<label>Ad spend this month (₹)</label><input id="ads-spend" type="number" value="3000">
+<label>Enquiries received</label><input id="ads-enq" type="number" value="25">
+<label>Orders received</label><input id="ads-ord" type="number" value="5">
+<button class="btn" onclick="adsReport()">Show report</button><div id="adsOut"></div>
+<p><small>Real Google/Instagram ads data needs account connection + approval. Ads cannot guarantee customers.</small></p></div>
+<div class="card"><h3>Multi-shop account</h3><label>Add shop name</label><input id="shop-name" placeholder="Second shop name">
+<button class="btn" onclick="addShop()">Add shop</button><div id="shopList"></div></div>
+</section>
+
+<section class="screen" id="s-p8"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 8 · Language, dark mode, offline</h2>
+<div class="card"><h3>Language</h3><p>English is default. Tamil / Hindi apply to main headings in this preview; full translation needs review before launch.</p>
+<div class="rowbtns"><button class="btn" onclick="setLang('en')">English</button><button class="btn ghost" onclick="setLang('ta')">தமிழ்</button><button class="btn ghost" onclick="setLang('hi')">हिन्दी</button></div>
+<p id="langMsg" class="ok"></p></div>
+<div class="card"><h3>Dark mode</h3><div class="switchrow"><span>Dark mode</span><input type="checkbox" id="darkToggle" onchange="toggleDark(this.checked)"></div></div>
+<div class="card"><h3>Offline demo draft</h3><div id="draftInfo"></div>
+<button class="btn" onclick="go('demo')">Resume demo form</button>
+<button class="btn ghost" onclick="clearDraft()">Clear draft</button>
+<p><small>Demo form typing auto-saves on this phone, even offline. Submit needs internet / WhatsApp.</small></p></div>
+<div class="card"><h3>Speed &amp; crash notes</h3><p id="perfInfo"></p><p><small>Crash reporting (Sentry/Firebase) is not connected in preview — approval + account setup needed. No fake crash data shown.</small></p></div>
+</section>
+
+<section class="screen" id="s-p9"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 9 · Partner, team, income</h2>
+<div class="card"><h3>Partner / reseller</h3><label>Your name</label><input id="partner-name"><label>Mobile (10 digit)</label><input id="partner-phone" inputmode="numeric" maxlength="10">
+<button class="btn" onclick="joinPartner()">Save partner interest</button><div id="partnerList"></div>
+<p><small>Saved on this phone in preview. Real partner account + commission terms need Venu approval first.</small></p></div>
+<div class="card"><h3>Commission calculator</h3><p><span class="tag">SAMPLE % — not a promise</span></p>
+<label>Sale amount (₹)</label><input id="com-amt" type="number" value="4999">
+<label>Commission % (sample)</label><input id="com-pct" type="number" value="10">
+<button class="btn" onclick="commissionCalc()">Calculate</button><div id="comOut"></div></div>
+<div class="card"><h3>Team admin roles (preview)</h3><label>Team member name</label><input id="team-name">
+<label>Role</label><select id="team-role"><option>Admin</option><option>Sales</option><option>Designer</option><option>Support</option><option>Viewer</option></select>
+<button class="btn" onclick="addTeam()">Add team member</button><div id="teamList"></div></div>
+<div class="card"><h3>Monthly income report</h3><div id="incomeOut"></div>
+<button class="btn ghost" onclick="downloadIncome()">Download report</button>
+<p><small>From orders saved on this phone only. SAMPLE orders are marked and excluded.</small></p></div>
+</section>
+
+<section class="screen" id="s-p10"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 10 · All India, ads, premium</h2>
+<div class="card"><h3>All India service area</h3><label>State</label><select id="india-state"></select>
+<label>City / area</label><input id="india-city" placeholder="Example: Coimbatore">
+<button class="btn" onclick="saveArea()">Save service area</button><p id="areaMsg" class="ok"></p>
+<p><small>KadaiClick is fully online — no in-person meeting needed.</small></p></div>
+<div class="card"><h3>Ads self-service builder</h3>
+<label>Daily ad budget (₹)</label><input id="self-budget" type="number" value="200">
+<label>Days</label><input id="self-days" type="number" value="15">
+<button class="btn" onclick="adsBuilder()">Calculate total</button><div id="selfOut"></div></div>
+<div class="card"><h3>Edit my website details</h3><label>Shop name</label><input id="edit-shop"><label>Timing</label><input id="edit-time" placeholder="9 AM – 9 PM">
+<label>Offer text</label><input id="edit-offer" placeholder="Example: Haircut offer this week">
+<button class="btn" onclick="editPreview()">Preview edit</button><div id="editOut"></div></div>
+<div class="card"><h3>Premium subscription</h3><p><span class="tag">PREVIEW · no payment</span></p>
+<p><b>Care Plan — price to be approved.</b> Monthly updates, offer banner change, priority support, monthly report.</p>
+<button class="btn green" onclick="wa('Hello, I am interested in the KadaiClick Care Plan. Please share details.')">Ask on WhatsApp</button></div>
+</section>
+
+<section class="screen" id="s-p11"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 11 · Hindi, voice, smart offers</h2>
+<div class="card"><h3>Hindi language</h3><p>iOS is <b>not</b> included — Android only, as decided. Hindi headings are available in preview.</p>
+<button class="btn" onclick="setLang('hi');go('more')">हिन्दी headings on</button>
+<button class="btn ghost" onclick="setLang('en')">Back to English</button></div>
+<div class="card"><h3>Voice demo request</h3><p>Tap and speak your shop name / need. Works only if your Android browser supports voice input.</p>
+<textarea id="voiceText" rows="3" placeholder="Your voice text will appear here"></textarea>
+<button class="btn" onclick="voiceInput()">🎤 Start voice</button>
+<button class="btn green" onclick="wa('Hello, I want a free demo. '+(document.getElementById('voiceText').value||''))">Send on WhatsApp</button>
+<p id="voiceMsg"></p></div>
+<div class="card"><h3>Smart offer suggestions</h3><label>Shop type</label><select id="smart-type"><option>Salon</option><option>Tiffin</option><option>Bakery</option><option>Mobile Shop</option><option>Clothing</option><option>Clinic</option></select>
+<button class="btn" onclick="smartOffers()">Show suggestions</button><div id="smartOut"></div></div>
+</section>
+
+<section class="screen" id="s-p12"><button class="btn ghost" onclick="go('more')">← More</button><h2>Phase 12 · Automation &amp; renewals</h2>
+<div class="card"><h3>Automation rules (preview)</h3><div id="autoList"></div>
+<p><small>Toggles save on this phone. Real automatic WhatsApp/email sending needs backend + approval.</small></p></div>
+<div class="card"><h3>Renewal reminders</h3><label>Item (domain / hosting / plan)</label><input id="ren-item" placeholder="Example: kadaiclick.in domain">
+<label>Renewal date</label><input id="ren-date" type="date">
+<button class="btn" onclick="addRenewal()">Add reminder</button><div id="renList"></div></div>
+<div class="card"><h3>Client success report</h3><div id="successOut"></div>
+<button class="btn" onclick="downloadSuccess()">Download success report</button>
+<p><small>Only real orders/reviews saved on this phone. No invented results.</small></p></div>
+<div class="card"><h3>New services</h3><div id="serviceList"></div></div>
+</section>
+<button id="fab" onclick="go('demo')">Free Demo</button>
+<nav>
+ <button data-t="home" class="on" onclick="go('home')">🏠<br>Home</button>
+ <button data-t="work" onclick="go('work')">💼<br>Work</button>
+ <button data-t="plans" onclick="go('plans')">💰<br>Plans</button>
+ <button data-t="orders" onclick="go('orders')">📦<br>Orders</button>
+ <button data-t="help" onclick="go('help')">❓<br>Help</button>
+ <button data-t="more" onclick="go('more')">✨<br>More</button>
+</nav>
+<script src="firebase-config.js"></script>
+<script>
+const WA='917598668385';
+const STATUSES=['Demo requested','Demo sent','Confirmed','Advance paid','In progress','Delivered','Balance paid'];
+const TYPES=['Salon','Tiffin','Bakery','Mobile Shop','Clothing','Clinic','Tuition','Other'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const user=()=>load('kc2_user',null);
+const orders=()=>load('kc2_orders',[]);
+const reviews=()=>load('kc2_reviews',[]);
+let selType='Salon',curOrder=null,stars=0,reviewOrder=null;
+
+/* shop grid + type select */
+const grid=$('shopGrid'),sel=$('f-type');
+TYPES.forEach(t=>{const b=document.createElement('button');b.className='chip'+(t===selType?' sel':'');b.textContent=t;
+ b.onclick=()=>{selType=t;sel.value=t;[...grid.children].forEach(c=>c.classList.toggle('sel',c.textContent===t));go('demo')};grid.appendChild(b);
+ const o=document.createElement('option');o.textContent=t;sel.appendChild(o)});
+
+function go(s){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
+ $('s-'+s).classList.add('on');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===s));
+ $('fab').style.display=['home','work','plans'].includes(s)?'block':'none';
+ track('screen_'+s);checkOrderNotifs();
+ if(s==='orders')renderOrders(); if(s==='profile')renderProfile(); if(s==='login')authStatus();
+ if(s==='notifications')renderNotifs(); if(s==='referral')renderReferral();
+ if(s==='coupons')renderCoupons(); if(s==='chat')renderChat(); if(s==='analytics')renderAnalytics();
+ if(s==='home'||s==='work')renderReviews();
+ window.scrollTo(0,0)}
+function wa(msg){track('whatsapp_click');window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
+function pickPlan(name,price){track('plan_pick',{plan:name});$('f-plan').value=name+'|'+price;go('demo')}
+
+/* demo -> order */
+function submitDemo(){
+ const shop=$('f-shop').value.trim(),area=$('f-area').value.trim(),
+ phone=$('f-phone').value.trim(),type=sel.value,err=$('f-err');
+ const [plan,total]=$('f-plan').value.split('|');
+ if(!shop||!area)return err.textContent='Please enter your shop name and area';
+ if(!/^[6-9]\d{9}$/.test(phone))return err.textContent='Please enter a correct 10-digit mobile number';
+ if(! $('f-consent').checked)return err.textContent='Please tick the consent box';
+ const refCode=$('f-ref').value.trim().toUpperCase();
+ if(refCode&&refCode===myRefCode())return err.textContent='That is your own referral code — please enter a friend\'s code, or leave it empty';
+ if(refCode&&!/^KC-[A-Z0-9]{4,8}$/.test(refCode))return err.textContent='Referral code looks wrong — it should look like KC-ABC123';
+ const cp=validateCoupon($('f-coupon').value,+total);
+ if(cp.error)return err.textContent=cp.error;
+ err.textContent='';
+ const t=+total-cp.discount,adv=Math.round(t/2);
+ const order={id:'KC-'+Date.now().toString(36).toUpperCase(),shop,area,phone,type,plan,total:t,
+  advance:adv,balance:t-adv,status:'Demo requested',at:new Date().toISOString(),
+  history:[{s:'Demo requested',at:new Date().toISOString()}],demoLink:'',payLink:'',notes:'',followup:'',
+  owner:user()?(user().email||user().phone||'user'):'guest',sample:false,coupon:cp.coupon?cp.coupon.code:'',discount:cp.discount,referredBy:refCode};
+ const os=orders();os.unshift(order);save('kc2_orders',os);
+ const leads=load('kc_leads',[]);leads.push({shop,area,phone,type,status:'New',at:order.at});save('kc_leads',leads);
+ track('demo_submit',{plan:plan,coupon:order.coupon||'',referred:!!refCode});
+ if(cp.coupon)markCouponUsed(cp.coupon.code);
+ notify('Demo requested 🎉',`Order ${order.id} created for ${shop}. We will send your demo on WhatsApp soon.`,'orders');
+ $('successText').textContent=`Order ${order.id} created.${cp.discount?` Coupon ${order.coupon} applied — you saved ${inr(cp.discount)}.`:''} Confirm on WhatsApp and we will send your demo soon. You can track it in the Orders tab.`;
+ $('successWa').onclick=()=>wa(`Hello, I want a free demo.\nOrder: ${order.id}\nShop: ${shop}\nArea: ${area}\nType: ${type}\nPlan: ${plan}${cp.discount?`\nCoupon: ${order.coupon} (-${inr(cp.discount)})`:''}${refCode?`\nReferral code: ${refCode}`:''}\nMobile: ${phone}`);
+ go('success')}
+
+/* login (preview, on-device only) */
+async function hash(pw,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* ===== Phase 4: Google login + WhatsApp code login (Firebase-ready) ===== */
+const fbConfig=()=>(window.KC_FIREBASE_CONFIG||{});
+const fbReady=()=>!!(fbConfig().apiKey&&fbConfig().projectId);
+const otpEndpoint=()=>(window.KC_OTP_ENDPOINT||'').trim();
+function authStatus(){
+ const g=$('g-status'),w=$('w-status');if(!g)return;
+ g.textContent=fbReady()?'Secure Google login is connected.':'Preview: Google login button is ready. It switches on when Firebase is connected (Venu approval + his Google login). No fake login here — please use WhatsApp code, email, or guest.';
+ w.textContent=otpEndpoint()?'Code will come on your WhatsApp. Do not share it with anyone.':'Preview: a SAMPLE test code is shown on this screen so you can test the flow. In the live version the code comes on WhatsApp from our server — that needs WhatsApp Business API / OTP service approval and cost check first.'}
+let fbLoading=null;
+function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('load'));document.head.appendChild(t)})}
+async function firebaseAuth(){
+ if(window.firebase&&window.firebase.auth)return window.firebase;
+ if(!fbLoading)fbLoading=(async()=>{
+  await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+  await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+  if(!window.firebase.apps.length)window.firebase.initializeApp(fbConfig());
+  return window.firebase})();
+ return fbLoading}
+async function googleLogin(){
+ const err=$('g-err');err.textContent='';
+ if(!fbReady()){err.textContent='Google login is not connected yet. Firebase setup is pending (approval needed). Please use WhatsApp code, email, or continue as guest.';track('google_login_blocked_preview');return}
+ try{$('g-btn').disabled=true;
+  const fb=await firebaseAuth();
+  const provider=new fb.auth.GoogleAuthProvider();
+  const r=await fb.auth().signInWithPopup(provider);
+  save('kc2_user',{name:r.user.displayName||'Google user',email:r.user.email||'',phone:r.user.phoneNumber||'',photo:r.user.photoURL||'',method:'google'});
+  track('login_google');notify('Welcome 🎉','You are logged in with Google. Your orders will stay with your account.','profile');go('profile');
+ }catch(e){err.textContent='Google login did not complete. Please try again or use WhatsApp code / email.'}
+ finally{$('g-btn').disabled=false}}
+/* WhatsApp code */
+let waPending=null,waResendAt=0;
+function waPhoneValid(p){return /^[6-9]\d{9}$/.test(p)}
+async function waSendCode(resend){
+ const phone=$('w-phone').value.trim(),err=$('w-err');err.textContent='';$('w-code-err').textContent='';
+ if(!waPhoneValid(phone))return err.textContent='Please enter a correct 10-digit WhatsApp number';
+ const now=Date.now();
+ if(resend&&now<waResendAt)return err.textContent='Please wait '+Math.ceil((waResendAt-now)/1000)+' seconds to resend';
+ waResendAt=now+30000;
+ if(otpEndpoint()){
+  try{const r=await fetch(otpEndpoint()+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:'91'+phone})});
+   if(!r.ok)throw new Error('send');
+   waPending={phone,preview:false,expires:now+10*60*1000,tries:0};
+   $('w-codebox').style.display='block';track('wa_code_sent');
+   $('w-status').textContent='Code sent on WhatsApp to +91 '+phone+'. It is valid for 10 minutes. Do not share it.';
+  }catch(e){err.textContent='Code could not be sent. Please check the number and try again, or continue as guest.'}
+  return}
+ /* preview only: clearly-labelled SAMPLE code, nothing is sent */
+ const code=String(Math.floor(100000+Math.random()*900000));
+ waPending={phone,code,preview:true,expires:now+10*60*1000,tries:0};
+ $('w-codebox').style.display='block';track('wa_code_preview');
+ $('w-status').innerHTML='SAMPLE test code (preview only, nothing was sent): <b style="font-size:20px;letter-spacing:4px">'+code+'</b><br>Live version: this code will arrive on your WhatsApp. You can also ask us on WhatsApp: <a href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hello, I want a login code for the KadaiClick app. My number: '+phone)+'" target="_blank" rel="noopener">tap here</a>.'}
+async function waVerifyCode(){
+ const code=$('w-code').value.trim(),err=$('w-code-err');err.textContent='';
+ if(!waPending)return err.textContent='Please tap "Send code on WhatsApp" first';
+ if(Date.now()>waPending.expires)return err.textContent='Code expired. Please resend a new code.';
+ if(!/^\d{6}$/.test(code))return err.textContent='Please enter the 6-digit code';
+ if(waPending.tries>=5)return err.textContent='Too many wrong tries. Please resend a new code.';
+ waPending.tries++;
+ let ok=false;
+ if(waPending.preview){ok=(code===waPending.code)}
+ else{try{const r=await fetch(otpEndpoint()+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:'91'+waPending.phone,code})});
+   ok=r.ok&&(await r.json()).ok===true}catch(e){ok=false}}
+ if(!ok)return err.textContent='Wrong code. Please check and try again.';
+ const name=$('w-name').value.trim()||'WhatsApp user';
+ save('kc2_user',{name,email:'',phone:waPending.phone,method:waPending.preview?'whatsapp-preview':'whatsapp'});
+ waPending=null;track('login_whatsapp');
+ notify('Welcome 🎉','You are logged in with your WhatsApp number.','profile');go('profile')}
+async function emailLogin(create){
+ const name=$('l-name').value.trim(),email=$('l-email').value.trim().toLowerCase(),pw=$('l-pass').value,err=$('l-err');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent='Please enter a correct email';
+ if(pw.length<6)return err.textContent='Password must be at least 6 characters';
+ const users=load('kc2_users',{});
+ if(create){
+  if(!name)return err.textContent='Please enter your name';
+  if(users[email])return err.textContent='Account already exists. Please login.';
+  const salt=Math.random().toString(36).slice(2);
+  users[email]={name,salt,hash:await hash(pw,salt)};save('kc2_users',users);
+ }else{
+  const u=users[email];
+  if(!u)return err.textContent='No account for this email. Please create account.';
+  if(await hash(pw,u.salt)!==u.hash)return err.textContent='Wrong password';
+ }
+ err.textContent='';save('kc2_user',{name:users[email].name,email,method:'email'});go('profile')}
+function logout(){localStorage.removeItem('kc2_user');go('home')}
+function deleteAccount(){const u=user();if(!u)return;
+ if(!confirm('Delete your account from this phone?'))return;
+ const users=load('kc2_users',{});if(u.email)delete users[u.email];save('kc2_users',users);
+ localStorage.removeItem('kc2_user');go('home')}
+function renderProfile(){const u=user();
+ const methodLabel={google:'🔵 Google login',whatsapp:'📱 WhatsApp code login','whatsapp-preview':'📱 WhatsApp code login (SAMPLE preview)',email:'✉️ Email login'}[u&&u.method]||'';
+ $('profileBox').innerHTML=u?`<div class="card">${u.photo?`<img src="${esc(u.photo)}" alt="" style="width:56px;height:56px;border-radius:50%">`:''}<h3>${esc(u.name)}</h3><p>${esc(u.email||'')}${u.phone?'<br>+91 '+esc(u.phone):''}</p><p><span class="badge">${methodLabel}</span></p>
+  <p><b>${orders().length}</b> order(s) on this phone</p>
+  <button class="btn" onclick="go('orders')">My Orders</button>
+  <button class="btn ghost" onclick="go('notifications')">🔔 Notifications</button>
+  <button class="btn ghost" onclick="go('referral')">🎁 Refer a shop</button>
+  <button class="btn ghost" onclick="go('coupons')">🏷️ My Coupons</button>
+  <button class="btn ghost" onclick="go('analytics')">📊 My app activity</button>
+  <button class="btn ghost" onclick="logout()">Logout</button>
+  <button class="btn danger" onclick="deleteAccount()">Delete my account</button></div>`
+ :`<div class="card"><p>You are browsing as guest.</p><button class="btn" onclick="go('login')">Login</button></div>`}
+
+/* orders + tracking */
+function statusBadge(o){return `<span class="badge ${o.sample?'sample':''}">${o.sample?'SAMPLE · ':''}${esc(o.status)}</span>`}
+function renderOrders(){const os=orders();
+ $('ordersBox').innerHTML=os.length?os.map(o=>`<div class="card">${statusBadge(o)}
+  <h3>${esc(o.shop)} <small>${esc(o.id)}</small></h3>
+  <p>${esc(o.plan)} · ${inr(o.total)} · ${esc(o.area)}<br><small>${new Date(o.at).toLocaleString('en-IN')}</small></p>
+  <button class="btn" onclick="openOrder('${o.id}')">Track order →</button></div>`).join('')
+ :`<div class="card"><p>No orders yet. Request a free demo and your order tracking will appear here.</p>
+   <button class="btn" onclick="go('demo')">Get a free demo</button>
+   <button class="btn ghost" onclick="sampleOrder()">Create a SAMPLE order (test only)</button>
+   <p><small>Sample is only to test tracking, payment and review screens. It is not a real order.</small></p></div>`}
+function sampleOrder(){const os=orders();
+ os.unshift({id:'KC-SAMPLE',shop:'Sample Shop',area:'Coimbatore',phone:'9999999999',type:'Salon',
+  plan:'Starter',total:4999,advance:2500,balance:2499,status:'Delivered',at:new Date().toISOString(),
+  history:STATUSES.slice(0,6).map(s=>({s,at:new Date().toISOString()})),
+  demoLink:'https://kadaiclick.in/demo/',payLink:'',notes:'Sample for testing',followup:'',owner:'sample',sample:true});
+ save('kc2_orders',os);renderOrders()}
+function deleteSample(){save('kc2_orders',orders().filter(o=>!o.sample));go('orders')}
+function findOrder(id){return orders().find(o=>o.id===id)}
+function dueAmount(o){const i=STATUSES.indexOf(o.status);
+ if(i<3)return{label:'Advance',amt:o.advance};
+ if(o.status==='Delivered')return{label:'Balance',amt:o.balance};
+ return{label:'',amt:0}}
+function openOrder(id){const o=findOrder(id);if(!o)return;curOrder=id;const idx=STATUSES.indexOf(o.status);
+ const hist={};(o.history||[]).forEach(h=>hist[h.s]=h.at);
+ const due=dueAmount(o);
+ $('orderBox').innerHTML=`<div class="card">${statusBadge(o)}
+  <h3>${esc(o.shop)}</h3><p>Order ${esc(o.id)} · ${esc(o.plan)} · Total ${inr(o.total)}<br>
+  Advance ${inr(o.advance)} · Balance ${inr(o.balance)}<br>${esc(o.area)} · ${esc(o.phone)}</p>
+  <ul class="tl">${STATUSES.map((s,i)=>`<li class="${i<idx?'done':i===idx?'now':''}">${esc(s)}${hist[s]?`<br><small>${new Date(hist[s]).toLocaleString('en-IN')}</small>`:''}</li>`).join('')}</ul>
+  ${o.demoLink?`<a class="btn" href="${esc(o.demoLink)}" target="_blank" rel="noopener">View my demo / website</a>`:''}
+  ${due.amt?`<button class="btn green" onclick="openPay('${o.id}')">Pay ${due.label.toLowerCase()} ${inr(due.amt)} →</button>`:'<p class="ok">No payment due now.</p>'}
+  ${idx>=5?`<button class="btn" onclick="openReview('${o.id}')">⭐ Write a review</button>`:''}
+  <button class="btn ghost" onclick="wa('Hello, about my order ${esc(o.id)} (${esc(o.shop)})')">WhatsApp us about this order</button>
+  ${o.sample?'<button class="btn danger" onclick="deleteSample()">Delete SAMPLE order</button>':''}
+ </div>`;go('order')}
+
+/* payment link UI */
+function openPay(id){const o=findOrder(id);if(!o)return;curOrder=id;const due=dueAmount(o);
+ $('payBox').innerHTML=`<div class="card"><h3>Payment — ${esc(o.shop)}</h3>
+  <p>Order ${esc(o.id)} · ${esc(o.plan)}<br>Total ${inr(o.total)} · Advance ${inr(o.advance)} · Balance ${inr(o.balance)}</p>
+  <p>${esc(due.label)} to pay now</p><div class="amt">${inr(due.amt)}</div>
+  ${o.payLink?`<a class="btn green" href="${esc(o.payLink)}" target="_blank" rel="noopener">Open secure payment link →</a>
+   <button class="btn ghost" onclick="copyPay('${o.id}')">Copy payment link</button><p class="ok" id="copyMsg"></p>`
+  :`<div class="note">Your payment link is not added yet. Tap below — we will send a secure UPI / card payment link on WhatsApp after you approve the demo.</div>`}
+  <button class="btn green" onclick="wa('Hello, please send the payment link for order ${esc(o.id)}. ${esc(due.label)} ${inr(due.amt)}. Shop: ${esc(o.shop)}')">Request payment link on WhatsApp</button>
+  <p><small>Pay only after you like the demo. Advance after approval, balance after delivery. If we cannot deliver what was agreed, the advance for the undelivered work will be refunded. No card details are stored in this app — payment happens on the secure gateway page.</small></p>
+ </div>`;go('pay')}
+async function copyPay(id){const o=findOrder(id);
+ try{await navigator.clipboard.writeText(o.payLink);$('copyMsg').textContent='Link copied ✓'}
+ catch(e){$('copyMsg').textContent=o.payLink}}
+
+/* review */
+function openReview(id){const o=findOrder(id);if(!o)return;reviewOrder=id;stars=0;
+ $('reviewBox').innerHTML=`<div class="card"><h3>${esc(o.shop)}</h3>
+  <p>How was our work?</p>
+  <div class="stars">${[1,2,3,4,5].map(n=>`<button aria-label="${n} stars" onclick="setStars(${n})">★</button>`).join('')}</div>
+  <label>Your name</label><input id="r-name" value="${esc(user()?user().name:'')}">
+  <label>Your review (one or two lines)</label><textarea id="r-text" rows="3" maxlength="300"></textarea>
+  <div class="err" id="r-err"></div>
+  <button class="btn" onclick="submitReview()">Send review</button>
+  <p><small>Your review will show in the app only after KadaiClick approves it. Honest reviews only — no paid or fake reviews.</small></p></div>`;
+ go('review')}
+function setStars(n){stars=n;[...document.querySelectorAll('.stars button')].forEach((b,i)=>b.classList.toggle('on',i<n))}
+function submitReview(){const o=findOrder(reviewOrder),name=$('r-name').value.trim(),text=$('r-text').value.trim();
+ if(!stars)return $('r-err').textContent='Please tap the stars';
+ if(!name||!text)return $('r-err').textContent='Please enter your name and review';
+ const rs=reviews();rs.unshift({id:'R-'+Date.now().toString(36).toUpperCase(),orderId:o.id,shop:o.shop,
+  name,text,stars,status:'Pending',at:new Date().toISOString(),sample:!!o.sample});
+ save('kc2_reviews',rs);
+ $('reviewBox').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:52px">🙏</div>
+  <h3>Thank you!</h3><p>Your review is sent. It will appear in the app after approval.</p>
+  <button class="btn" onclick="go('orders')">Back to My Orders</button></div>`}
+function renderReviews(){const ok=reviews().filter(r=>r.status==='Approved');
+ const html=ok.length?`<h2>Customer reviews</h2>`+ok.map(r=>`<div class="card">
+  <b>${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</b> ${r.sample?'<span class="badge sample">SAMPLE</span>':''}
+  <p>“${esc(r.text)}”</p><small>${esc(r.name)} · ${esc(r.shop)}</small></div>`).join(''):'';
+ $('homeReviews').innerHTML=html;$('workReviews').innerHTML=html}
+
+/* countdown + offer expiry */
+const END=new Date('2026-12-31T23:59:59+05:30');
+function tick(){const d=END-new Date(),el=$('countdown');if(!el)return;
+ if(d<=0){$('offerCard').innerHTML='<h1>Your shop, online!</h1><p><b>Free demo first</b> — pay only if you like it.</p><button class="btn dark" onclick="go(\'demo\')">Get a free demo →</button>';return}
+ el.textContent=`⏳ ${Math.floor(d/864e5)} days ${Math.floor(d/36e5)%24} hrs left`}tick();setInterval(tick,6e4);
+
+/* ads calculator */
+const r=$('adRange');
+function calc(){const v=+r.value;$('adVal').textContent=v;
+ $('adTotal').textContent=`Ad budget (30 days): ₹${(v*30).toLocaleString('en-IN')} + Management ₹4,999 = ₹${(v*30+4999).toLocaleString('en-IN')}/month`}
+r.oninput=calc;calc();
+
+/* questions chat */
+const QA=[['What is included for ₹100?','A one-page website: shop photo, price, timing, WhatsApp + call buttons, and a map link. Domain + hosting are separate.'],
+['What is the free demo?','We first build a demo website and show it to you. Pay only if you like it; if not, no problem.'],
+['How long does it take?','Once we receive your details and photos, a one-page website takes 2–3 days.'],
+['How do I pay?','After you like the demo, we send a secure payment link on WhatsApp. Advance after approval, balance after delivery. You can also track payment in the Orders tab.'],
+['Whose name is the domain in?','The domain will be in your name.'],
+['Do ads guarantee customers?','We cannot guarantee customers. We run ads for the right area and keywords and give you a clear report.']];
+const qc=$('qchips');
+QA.forEach(([q,a])=>{const b=document.createElement('button');b.className='qchip';b.textContent=q;
+ b.onclick=()=>$('answer').innerHTML=`<div class="bubble"><b>${esc(q)}</b><br>${esc(a)}</div>`;qc.appendChild(b)});
+
+
+/* ===== Phase 3: notifications, analytics, referral, coupons, chat ===== */
+function track(ev,data){const es=load('kc3_events',[]);es.push({ev:ev,data:data||{},at:new Date().toISOString()});
+ save('kc3_events',es.slice(-500))}
+function events(){return load('kc3_events',[])}
+function countEv(ev){return events().filter(e=>e.ev===ev).length}
+
+/* notifications */
+function notifs(){return load('kc3_notifs',[])}
+function prefs(){return load('kc3_prefs',{orders:true,offers:true,tips:true})}
+function notify(title,body,type){
+ const p=prefs();if(type&&p[type]===false)return;
+ const ns=notifs();ns.unshift({id:'N-'+Date.now().toString(36),title:title,body:body,type:type||'info',at:new Date().toISOString(),read:false});
+ save('kc3_notifs',ns.slice(0,50));updateBell();
+ if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
+  navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body:body,icon:'icons/icon-192.png'})).catch(()=>{})}}
+function updateBell(){const n=notifs().filter(x=>!x.read).length,b=$('bellBadge');
+ if(b){b.textContent=n;b.style.display=n?'flex':'none'}}
+function renderNotifs(){const p=prefs();
+ $('pref-orders').checked=p.orders!==false;$('pref-offers').checked=p.offers!==false;$('pref-tips').checked=p.tips!==false;
+ $('notifPermText').textContent=('Notification' in window)
+  ?(Notification.permission==='granted'?'✅ Phone notifications are allowed on this device.'
+    :Notification.permission==='denied'?'Phone notifications are blocked in browser settings. In-app notifications below still work.'
+    :'Allow notifications so order updates reach your phone.')
+  :'This browser does not support phone notifications. In-app notifications below still work.';
+ const ns=notifs();
+ $('notifList').innerHTML=ns.length?ns.map(n=>`<div class="card notif ${n.read?'':'unread'}">
+  <b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${new Date(n.at).toLocaleString('en-IN')}</small></div>`).join('')
+ :'<div class="card"><p>No notifications yet. Order updates and offers will appear here.</p></div>';
+ updateBell()}
+function savePrefs(){save('kc3_prefs',{orders:$('pref-orders').checked,offers:$('pref-offers').checked,tips:$('pref-tips').checked})}
+async function askNotifPermission(){track('notif_permission_ask');
+ if(!('Notification' in window))return renderNotifs();
+ try{await Notification.requestPermission()}catch(e){}
+ renderNotifs()}
+function testNotification(){track('notif_test');
+ notify('KadaiClick test 🔔','Notifications are working. Order updates will come here.','orders');renderNotifs()}
+function markAllRead(){save('kc3_notifs',notifs().map(n=>({...n,read:true})));renderNotifs()}
+function checkOrderNotifs(){const seen=load('kc3_seen_status',{});
+ orders().forEach(o=>{if(seen[o.id]&&seen[o.id]!==o.status)
+   notify('Order update 📦',`${o.shop} (${o.id}) is now: ${o.status}`,'orders');
+  seen[o.id]=o.status});
+ save('kc3_seen_status',seen)}
+
+/* referral */
+function myRefCode(){let c=localStorage.getItem('kc3_refcode');
+ if(!c){c='KC-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('kc3_refcode',c)}
+ return c}
+function refRewardText(){return localStorage.getItem('kc3_ref_reward')||
+ 'Reward: confirmed by KadaiClick on WhatsApp when your friend orders. (Final reward to be set by KadaiClick.)'}
+function renderReferral(){$('myRefCode').textContent=myRefCode();
+ $('refRewardText').textContent=refRewardText();
+ $('refShares').textContent=countEv('referral_share');
+ $('refOrders').textContent=orders().filter(o=>o.referredBy===myRefCode()).length}
+function refShareText(){return `Hello! I use KadaiClick for my shop website. They first show a free demo — pay only if you like it. Use my referral code ${myRefCode()} in the demo form. WhatsApp: 75986 68385 · kadaiclick.in`}
+function shareReferralWA(){track('referral_share',{via:'whatsapp'});wa(refShareText());renderReferral()}
+async function shareReferral(){track('referral_share',{via:'share'});
+ if(navigator.share){try{await navigator.share({title:'KadaiClick.in',text:refShareText()})}catch(e){}}
+ else copyRefCode();renderReferral()}
+async function copyRefCode(){try{await navigator.clipboard.writeText(myRefCode());
+ $('refMsg').textContent='Code copied ✓'}catch(e){$('refMsg').textContent=myRefCode()}}
+
+/* coupons */
+function seedCoupons(){if(localStorage.getItem('kc3_coupons'))return;
+ save('kc3_coupons',[
+  {code:'SAMPLE10',type:'percent',value:10,min:0,expiry:'2026-12-31',active:true,sample:true,used:false,note:'SAMPLE coupon for testing — 10% off'},
+  {code:'SAMPLE500',type:'flat',value:500,min:4999,expiry:'2026-12-31',active:true,sample:true,used:false,note:'SAMPLE coupon for testing — ₹500 off on ₹4,999+ plans'}])}
+function coupons(){seedCoupons();return load('kc3_coupons',[])}
+function validateCoupon(code,total){code=(code||'').trim().toUpperCase();
+ if(!code)return{discount:0,coupon:null};
+ const c=coupons().find(x=>x.code===code);
+ if(!c)return{error:'Coupon code not found. Please check and try again.'};
+ if(!c.active)return{error:'This coupon is not active.'};
+ if(c.used)return{error:'This coupon was already used on this phone.'};
+ if(c.expiry&&new Date(c.expiry+'T23:59:59+05:30')<new Date())return{error:'This coupon has expired.'};
+ if(total<(c.min||0))return{error:`This coupon needs a plan of ${inr(c.min)} or more.`};
+ const discount=c.type==='percent'?Math.round(total*c.value/100):Math.min(c.value,total);
+ return{discount:discount,coupon:c}}
+function markCouponUsed(code){save('kc3_coupons',coupons().map(c=>c.code===code?{...c,used:true}:c))}
+function applyCouponUI(){const total=+$('f-plan').value.split('|')[1];
+ const r=validateCoupon($('f-coupon').value,total),m=$('couponMsg');
+ if(r.error){m.innerHTML=`<span class="err">${esc(r.error)}</span>`;return}
+ if(!r.coupon){m.textContent='';return}
+ track('coupon_apply',{code:r.coupon.code});
+ m.innerHTML=`<span class="ok">✅ ${esc(r.coupon.code)} applied — you save ${inr(r.discount)}. New total ${inr(total-r.discount)}.</span>`}
+function renderCoupons(){const cs=coupons();
+ $('couponList').innerHTML=cs.length?cs.map(c=>`<div class="card coupon">
+  <span class="badge ${c.sample?'sample':''}">${c.sample?'SAMPLE · ':''}${c.used?'USED':c.active?'ACTIVE':'INACTIVE'}</span>
+  <div class="cc">${esc(c.code)}</div>
+  <p>${esc(c.note||(c.type==='percent'?c.value+'% off':inr(c.value)+' off'))}${c.min?`<br><small>On plans ${inr(c.min)}+</small>`:''}
+  ${c.expiry?`<br><small>Valid until ${esc(c.expiry)}</small>`:''}</p>
+  ${!c.used&&c.active?`<button class="btn" onclick="useCoupon('${esc(c.code)}')">Use in demo form →</button>`:''}
+ </div>`).join(''):'<div class="card"><p>No coupons yet. Offers will appear here.</p></div>'}
+function useCoupon(code){$('f-coupon').value=code;go('demo');applyCouponUI()}
+
+/* chat support */
+function chatMsgs(){return load('kc3_chat',[])}
+function botAnswer(q){q=q.toLowerCase();
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ if(has('order','track','status','where')){const os=orders();
+  return os.length?`Your latest order ${os[0].id} (${os[0].shop}) is: ${os[0].status}. Full tracking is in the Orders tab.`
+   :'You have no orders yet. Request a free demo and tracking will appear in the Orders tab.'}
+ if(has('coupon','offer','discount'))return 'Your coupons are in Home → Coupons. Apply the code in the free demo form. The ₹100 launch offer is open until Dec 31, 2026.';
+ if(has('refer','friend'))return `Your referral code is ${myRefCode()}. Share it from Home → Refer a shop. Your friend enters it in the demo form.`;
+ if(has('price','cost','charge','plan'))return 'Plans: Launch Offer ₹100 (until Dec 31, 2026), Starter ₹4,999, Growth ₹9,999, Ads Management ₹4,999/month. Domain + hosting separate. See the Plans tab.';
+ if(has('pay','upi','advance','balance'))return 'First see the free demo. Pay only if you like it — advance after approval, balance after delivery, through a secure payment link on WhatsApp.';
+ if(has('demo'))return 'The demo is free. Fill the demo form (Free Demo button) and we send your demo on WhatsApp. Pay only if you like it.';
+ if(has('time','days','delivery','ready'))return 'Once we receive your details and photos, a one-page website takes 2–3 days.';
+ if(has('domain'))return 'The domain will be in your name. Domain + hosting cost is separate from the website price.';
+ if(has('ads','google','instagram','customer'))return 'We run Google and Instagram ads for your area and give a weekly report. We cannot guarantee customers — nobody honestly can.';
+ if(has('notification'))return 'Tap the bell at the top to allow notifications and choose what we notify you about.';
+ if(has('human','call','talk','phone','whatsapp'))return 'Tap “Continue on WhatsApp with a human” below, or call 75986 68385.';
+ if(has('hi','hello','vanakkam'))return 'Hello! Ask me about the free demo, plans, payment, coupons, referral or your order.';
+ return 'I could not answer that here. Tap “Continue on WhatsApp with a human” below and we will help you directly.'}
+function renderChat(){const ms=chatMsgs();
+ const chips=['Track my order','What is the price?','Free demo','Coupons','Refer a friend','Talk to a human'];
+ $('chatChips').innerHTML=chips.map(c=>`<button class="qchip" onclick="quickChat('${c}')">${c}</button>`).join('');
+ $('chatBox').innerHTML=(ms.length?ms:[{from:'bot',text:'Hello! I am the KadaiClick assistant. Ask me about the free demo, plans, payment, coupons or your order.',at:new Date().toISOString()}])
+  .map(m=>`<div class="msg ${m.from==='me'?'me':'bot'}">${esc(m.text)}<small>${new Date(m.at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+ window.scrollTo(0,document.body.scrollHeight)}
+function quickChat(t){$('chatInput').value=t;sendChat()}
+function sendChat(){const inp=$('chatInput'),text=inp.value.trim();if(!text)return;inp.value='';
+ track('chat_send');
+ const ms=chatMsgs();ms.push({from:'me',text:text,at:new Date().toISOString()});
+ save('kc3_chat',ms.slice(-100));renderChat();
+ const t=document.createElement('div');t.className='typing';t.textContent='Typing…';$('chatBox').appendChild(t);
+ window.scrollTo(0,document.body.scrollHeight);
+ setTimeout(()=>{const ms2=chatMsgs();
+  ms2.push({from:'bot',text:botAnswer(text),at:new Date().toISOString()});
+  save('kc3_chat',ms2.slice(-100));renderChat()},650)}
+function chatToWhatsApp(){track('chat_to_whatsapp');
+ const last=chatMsgs().slice(-6).map(m=>(m.from==='me'?'Me: ':'Bot: ')+m.text).join('\n');
+ wa('Hello, I need help.'+(last?'\n\nMy chat:\n'+last:''))}
+function clearChat(){localStorage.removeItem('kc3_chat');renderChat()}
+
+/* analytics (on-device preview) */
+function renderAnalytics(){const es=events();
+ const screens=['home','work','plans','demo','orders','help','chat','coupons','referral','notifications'];
+ const max=Math.max(1,...screens.map(s=>countEv('screen_'+s)));
+ $('analyticsBox').innerHTML=`
+ <div class="statgrid">
+  <div class="stat"><b>${countEv('demo_submit')}</b>Demo requests</div>
+  <div class="stat"><b>${countEv('whatsapp_click')}</b>WhatsApp taps</div>
+  <div class="stat"><b>${countEv('coupon_apply')}</b>Coupons applied</div>
+  <div class="stat"><b>${countEv('referral_share')}</b>Referral shares</div>
+  <div class="stat"><b>${countEv('chat_send')}</b>Chat questions</div>
+  <div class="stat"><b>${es.length}</b>Total events</div>
+ </div>
+ <div class="card"><b>Screen visits</b>
+ ${screens.map(s=>`<div class="bar-row"><span>${s}</span><div class="bar"><i style="width:${Math.round(countEv('screen_'+s)/max*100)}%"></i></div><b>${countEv('screen_'+s)}</b></div>`).join('')}
+ </div>`}
+
+/* phase 3 init */
+seedCoupons();myRefCode();
+if(!localStorage.getItem('kc3_welcomed')){localStorage.setItem('kc3_welcomed','1');
+ notify('Welcome to KadaiClick 🎉','Request a free demo, track your order, and check your coupons in the app.','tips');
+ notify('₹100 launch offer 🏷️','One-page website for ₹100 until Dec 31, 2026. Domain + hosting separate.','offers')}
+updateBell();checkOrderNotifs();
+
+/* install + offline */
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='block'});
+$('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+renderReviews();
+
+/* ===== Phase 5-12 preview (local, no spend) ===== */
+const PHASES=[['p5','Phase 5','Play Store kit'],['p6','Phase 6','Preview · Invoice · Ticket'],['p7','Phase 7','Ideas · Photo · Ads report'],['p8','Phase 8','Language · Dark · Offline'],['p9','Phase 9','Partner · Team · Income'],['p10','Phase 10','All India · Ads · Premium'],['p11','Phase 11','Hindi · Voice · Offers'],['p12','Phase 12','Automation · Renewals']];
+function renderMore(){$('phaseGrid').innerHTML=PHASES.map(p=>`<button class="phasecard" onclick="go('${p[0]}')"><span class="tag">${p[1]}</span><b>${p[2]}</b>Open →</button>`).join('')}
+const P5=['App icon ready','Screenshots from real app screens','Store description approved by Venu','Privacy policy link live','Data safety form filled truthfully','12 testers ready (if Play asks)','14-day closed test completed (if Play asks)','Final bug test on budget Android phone','Venu approval + $25 Play fee'];
+function renderP5(){const c=load('kc_p5checks',{});$('p5checks').innerHTML=P5.map((t,i)=>`<label class="check"><input type="checkbox" ${c[i]?'checked':''} onchange="p5check(${i},this.checked)"><span>${t}</span></label>`).join('')}
+function p5check(i,v){const c=load('kc_p5checks',{});c[i]=v;save('kc_p5checks',c)}
+function copyListing(){const t='KadaiClick.in — Your Shop, Online!\nWebsites, Google Business Profile and ads for local shops across India.\nLaunch offer: one-page website ₹100 until 31 Dec 2026. Domain + hosting separate.\nStarter ₹4,999 · Growth ₹9,999 · Ads Management ₹4,999/month (ad budget separate).\nRequest a free demo. WhatsApp: 75986 68385';
+ if(navigator.clipboard)navigator.clipboard.writeText(t);$('p5msg').textContent='Listing text copied.';track('p5_copy_listing')}
+function previewSite(url,name){$('previewName').innerHTML='<b>'+esc(name)+'</b>';$('siteFrame').src=url;track('p6_preview',{name})}
+function latestOrder(){const os=orders().filter(o=>!o.sample);return os[0]||{id:'KC-SAMPLE',shop:'Sample Shop',area:'Coimbatore',plan:'Starter',total:4999,advance:2500,balance:2499,status:'Delivered',sample:true,at:new Date().toISOString()}}
+function downloadText(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadInvoice(){const o=latestOrder();const h=`<!doctype html><title>Invoice ${esc(o.id)}</title><body style="font-family:sans-serif;max-width:640px;margin:24px auto"><h1>KadaiClick.in</h1>${o.sample?'<p><b>SAMPLE INVOICE — test only</b></p>':''}<p>Invoice for order <b>${esc(o.id)}</b><br>${new Date(o.at||Date.now()).toLocaleString('en-IN')}</p><table border="1" cellpadding="10" style="border-collapse:collapse;width:100%"><tr><td>Shop</td><td>${esc(o.shop)} (${esc(o.area||'')})</td></tr><tr><td>Plan</td><td>${esc(o.plan)}</td></tr><tr><td>Total</td><td>${inr(o.total)}</td></tr><tr><td>Advance</td><td>${inr(o.advance)}</td></tr><tr><td>Balance</td><td>${inr(o.balance)}</td></tr><tr><td>Status</td><td>${esc(o.status)}</td></tr></table><p>WhatsApp: 75986 68385 · kadaiclick.in</p></body>`;
+ downloadText('kadaiclick-invoice-'+o.id+'.html',h,'text/html');track('p6_invoice')}
+function renderTickets(){const ts=load('kc_tickets',[]);$('ticketList').innerHTML=ts.length?ts.map(t=>`<div class="check"><span><b>${esc(t.id)}</b> · ${esc(t.status)}<br>${esc(t.subject)}<br><small>${esc(t.msg)}</small></span></div>`).join(''):'<p><small>No tickets yet.</small></p>'}
+function createTicket(){const s=$('t-sub').value.trim(),m=$('t-msg').value.trim();if(!s){alert('Enter a subject');return}
+ const ts=load('kc_tickets',[]);ts.unshift({id:'T-'+Date.now().toString(36).toUpperCase(),subject:s,msg:m,status:'Open',at:new Date().toISOString()});save('kc_tickets',ts);$('t-sub').value='';$('t-msg').value='';renderTickets();notify('Support ticket created','We saved your ticket in the app. For urgent help, WhatsApp 75986 68385.','orders')}
+function createCampaign(){const cs=load('kc_campaigns',[]);const c={title:$('c-title').value.trim(),msg:$('c-msg').value.trim(),at:new Date().toISOString(),preview:true};cs.unshift(c);save('kc_campaigns',cs);notify(c.title||'Offer',c.msg,'offers');alert('Campaign preview added to notifications on this phone.')}
+const IDEA={Salon:['Before/after gallery','Book appointment on WhatsApp','Price list with photos','Festival haircut offer banner'],Tiffin:['Today menu card','Monthly plan enquiry','Home delivery area map','WhatsApp order button'],Bakery:['Cake photo gallery','Custom cake enquiry form','Birthday offer banner','WhatsApp order button'], 'Mobile Shop':['Latest phones with price enquiry','Used phone section','EMI enquiry on WhatsApp','Service/repair booking'],Clothing:['New collection gallery','Size enquiry on WhatsApp','Festival sale banner','Store timing + map'],Clinic:['Doctor timing','Appointment on WhatsApp','Services list','Map + call button'],Tuition:['Courses + fees enquiry','Free demo class form','Results only if real and approved','WhatsApp enquiry'],Other:['Services list','Photos','WhatsApp + call buttons','Map + timing']};
+function ideaGen(){const t=$('idea-type').value,shop=$('idea-shop').value.trim()||'Your Shop';const list=IDEA[t]||IDEA.Other;
+ $('ideaOut').innerHTML=`<div class="check"><span><b>${esc(shop)} — ${esc(t)} website ideas</b><br>• ${list.join('<br>• ')}<br><small>Preview ideas only. Final design after your approval.</small></span></div>`;
+ track('p7_idea',{type:t})}
+function photoDraft(ev){const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{$('draftOut').innerHTML=`<img class="draft" alt="Shop photo draft" src="${r.result}"><div class="check"><span><b>Demo draft ready (preview)</b><br>Hero photo + shop name + WhatsApp button layout will use this photo. Photo stayed on this phone.</span></div>
+ <button class="btn green" onclick="wa('Hello, I want a free demo. I have my shop photo ready.')">Send demo request on WhatsApp</button>`};
+ r.readAsDataURL(f);track('p7_photo_draft')}
+function adsReport(){const spend=+($('ads-spend').value||0),enq=+($('ads-enq').value||0),ord=+($('ads-ord').value||0);
+ $('adsOut').innerHTML=`<div class="statgrid"><div class="stat"><b>${inr(spend)}</b>Ad spend</div><div class="stat"><b>${enq}</b>Enquiries</div><div class="stat"><b>${ord}</b>Orders</div><div class="stat"><b>${enq?inr(Math.round(spend/enq)):'—'}</b>Cost / enquiry</div></div><p><small>SAMPLE report from numbers you entered.</small></p>`}
+function renderShops(){const ss=load('kc_shops',[]),act=localStorage.getItem('kc_activeShop')||'';
+ $('shopList').innerHTML=ss.length?ss.map(s=>`<div class="check"><span><b>${esc(s)}</b> ${s===act?'· Active':''}</span><button class="btn ghost" style="width:auto" onclick="switchShop('${esc(s).replace(/'/g,"\\'")}')">Switch</button></div>`).join(''):'<p><small>No extra shops yet.</small></p>'}
+function addShop(){const n=$('shop-name').value.trim();if(!n)return;const ss=load('kc_shops',[]);if(!ss.includes(n))ss.push(n);save('kc_shops',ss);localStorage.setItem('kc_activeShop',n);$('shop-name').value='';renderShops()}
+function switchShop(n){localStorage.setItem('kc_activeShop',n);renderShops();alert('Active shop: '+n)}
+function setLang(l){localStorage.setItem('kc_lang',l);document.documentElement.lang=l==='ta'?'ta':l==='hi'?'hi':'en';
+ document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[l]||el.dataset.en});
+ const m=$('langMsg');if(m)m.textContent=l==='en'?'English selected (default).':l==='ta'?'தமிழ் headings on (preview).':'हिन्दी headings on (preview).';track('p8_lang',{l})}
+function toggleDark(on){document.body.classList.toggle('dark',!!on);localStorage.setItem('kc_dark',on?'1':'0');const t=$('darkToggle');if(t)t.checked=!!on}
+function draftData(){return{shop:$('f-shop')?$('f-shop').value:'',area:$('f-area')?$('f-area').value:'',phone:$('f-phone')?$('f-phone').value:'',type:$('f-type')?$('f-type').value:''}}
+function saveDraft(){const d=draftData();if(d.shop||d.area||d.phone)save('kc_draft',d)}
+function renderDraft(){const d=load('kc_draft',null);$('draftInfo').innerHTML=d?`<p><b>Saved draft:</b> ${esc(d.shop||'—')} · ${esc(d.area||'—')} · ${esc(d.phone||'—')}</p>`:'<p>No draft saved yet. Type in the demo form and it auto-saves.</p>';
+ $('perfInfo').textContent='App screens load from cache after first open (offline ready). Storage used by this app on this phone: approx '+Math.round(JSON.stringify(localStorage).length/1024)+' KB.'}
+function clearDraft(){localStorage.removeItem('kc_draft');renderDraft()}
+function renderPartners(){const ps=load('kc_partners',[]);$('partnerList').innerHTML=ps.length?ps.map(p=>`<div class="check"><span><b>${esc(p.name)}</b><br><small>${esc(p.phone)} · Interest saved (preview)</small></span></div>`).join(''):''}
+function joinPartner(){const n=$('partner-name').value.trim(),p=$('partner-phone').value.trim();if(!n||!/^[6-9]\d{9}$/.test(p)){alert('Enter name and valid 10-digit mobile');return}
+ const ps=load('kc_partners',[]);ps.unshift({name:n,phone:p,at:new Date().toISOString()});save('kc_partners',ps);renderPartners()}
+function commissionCalc(){const a=+($('com-amt').value||0),pc=+($('com-pct').value||0);$('comOut').innerHTML=`<p><b>Sample commission: ${inr(Math.round(a*pc/100))}</b> on ${inr(a)} at ${pc}%. Final % only after Venu approval.</p>`}
+function renderTeam(){const ts=load('kc_team',[]);$('teamList').innerHTML=ts.length?ts.map(t=>`<div class="check"><span><b>${esc(t.name)}</b> · ${esc(t.role)}</span></div>`).join(''):'<p><small>No team members yet.</small></p>'}
+function addTeam(){const n=$('team-name').value.trim();if(!n)return;const ts=load('kc_team',[]);ts.unshift({name:n,role:$('team-role').value});save('kc_team',ts);$('team-name').value='';renderTeam()}
+function incomeRows(){const map={};orders().filter(o=>!o.sample).forEach(o=>{const k=(o.at||'').slice(0,7)||'Unknown';map[k]=(map[k]||0)+(+o.total||0)});return Object.entries(map).sort()}
+function renderIncome(){const rows=incomeRows();$('incomeOut').innerHTML=rows.length?`<table><tr><th>Month</th><th>Order value</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${inr(r[1])}</td></tr>`).join('')}</table>`:'<p>No real orders on this phone yet, so income is ₹0 here. SAMPLE orders excluded.</p>'}
+function downloadIncome(){downloadText('kadaiclick-income-report.txt','KadaiClick monthly income report (on-device preview)\n'+(incomeRows().map(r=>r[0]+': '+inr(r[1])).join('\n')||'No real orders on this phone.'))}
+const STATES=['Tamil Nadu','Kerala','Karnataka','Andhra Pradesh','Telangana','Maharashtra','Delhi','Gujarat','Rajasthan','Uttar Pradesh','West Bengal','Madhya Pradesh','Punjab','Haryana','Bihar','Odisha','Assam','Other'];
+function renderIndia(){$('india-state').innerHTML=STATES.map(s=>`<option>${s}</option>`).join('');const a=load('kc_area',null);if(a){$('india-state').value=a.state;$('india-city').value=a.city;$('areaMsg').textContent='Saved: '+a.city+', '+a.state}}
+function saveArea(){const a={state:$('india-state').value,city:$('india-city').value.trim()};if(!a.city){alert('Enter city / area');return}save('kc_area',a);$('areaMsg').textContent='Saved: '+a.city+', '+a.state+'. Fully online service.'}
+function adsBuilder(){const b=+($('self-budget').value||0),d=+($('self-days').value||0);const ad=b*d;
+ $('selfOut').innerHTML=`<div class="check"><span>Ad budget: <b>${inr(ad)}</b><br>Ads management: <b>${inr(4999)}/month</b><br>Total estimate: <b>${inr(ad+4999)}</b><br><small>Ad budget is separate and paid to Google/Meta. No customer guarantee.</small></span></div>
+ <button class="btn green" onclick="wa('Hello, I want ads. Daily budget ${b} for ${d} days.')">Start on WhatsApp</button>`}
+function editPreview(){const s=$('edit-shop').value.trim()||'Your Shop',t=$('edit-time').value.trim(),o=$('edit-offer').value.trim();
+ $('editOut').innerHTML=`<div class="check"><span><b>${esc(s)}</b><br>${esc(t||'Timing not set')}<br>${esc(o||'No offer text')}</span></div>
+ <button class="btn green" onclick="wa('Hello, please update my website. Shop: ${esc(s)} Timing: ${esc(t)} Offer: ${esc(o)}')">Send edit request on WhatsApp</button>`}
+function voiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('voiceMsg').textContent='Voice input is not supported in this browser. Please type instead.';return}
+ const rec=new SR();rec.lang='en-IN';$('voiceMsg').textContent='Listening… speak now.';
+ rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;$('voiceMsg').textContent='Voice captured. Check text, then send.'};
+ rec.onerror=()=>{$('voiceMsg').textContent='Voice did not work. Please type instead.'};rec.start()}
+function smartOffers(){const t=$('smart-type').value,m=new Date().getMonth();const season=(m===11)?'Christmas / New Year offer':(m===0)?'Pongal / New Year fresh-start offer':(m>=9)?'Festival season offer':'Monthly regular-customer offer';
+ const map={Salon:'Haircut + beard combo enquiry',Tiffin:'Monthly tiffin plan enquiry',Bakery:'Custom birthday cake enquiry','Mobile Shop':'Exchange / EMI enquiry',Clothing:'New collection WhatsApp catalogue',Clinic:'Appointment reminder offer'};
+ $('smartOut').innerHTML=`<div class="check"><span><b>${season}</b><br>${esc(map[t]||'WhatsApp enquiry offer')}<br><small>Suggestion only — final offer and price are yours to approve.</small></span></div>`}
+const AUTO=[['order_status','Notify customer on order status change'],['demo_followup','Demo follow-up reminder after 1 day'],['renewal','Renewal reminder 7 days before'],['review_ask','Ask review after delivery'],['offer_campaign','Monthly offer campaign draft']];
+function renderAuto(){const a=load('kc_auto',{});$('autoList').innerHTML=AUTO.map(x=>`<div class="switchrow"><span>${x[1]}</span><input type="checkbox" ${a[x[0]]?'checked':''} onchange="autoToggle('${x[0]}',this.checked)"></div>`).join('')}
+function autoToggle(k,v){const a=load('kc_auto',{});a[k]=v;save('kc_auto',a)}
+function renderRenewals(){const rs=load('kc_renewals',[]);const now=Date.now();
+ $('renList').innerHTML=rs.length?rs.map(r=>{const days=Math.ceil((new Date(r.date)-now)/86400000);return `<div class="check"><span><b>${esc(r.item)}</b><br>${esc(r.date)} · ${days<0?Math.abs(days)+' days overdue':days+' days left'}</span></div>`}).join(''):'<p><small>No renewal reminders yet.</small></p>'}
+function addRenewal(){const i=$('ren-item').value.trim(),d=$('ren-date').value;if(!i||!d){alert('Enter item and date');return}
+ const rs=load('kc_renewals',[]);rs.unshift({item:i,date:d});save('kc_renewals',rs);renderRenewals();notify('Renewal reminder saved',i+' renews on '+d,'tips')}
+function successData(){const os=orders().filter(o=>!o.sample);const rev=reviews().filter(r=>r.approved);
+ return{orders:os.length,delivered:os.filter(o=>['Delivered','Balance paid'].includes(o.status)).length,value:os.reduce((s,o)=>s+(+o.total||0),0),reviews:rev.length}}
+function renderSuccess(){const d=successData();$('successOut').innerHTML=`<div class="statgrid"><div class="stat"><b>${d.orders}</b>Real orders</div><div class="stat"><b>${d.delivered}</b>Delivered</div><div class="stat"><b>${inr(d.value)}</b>Order value</div><div class="stat"><b>${d.reviews}</b>Approved reviews</div></div>`;
+ $('serviceList').innerHTML=['Website creation','Google Business Profile','Google Ads','Instagram Ads','Care Plan (preview)','Partner program (preview)'].map(s=>`<div class="check"><span><b>${s}</b></span><button class="btn ghost" style="width:auto" onclick="wa('Hello, I want details about ${s}.')">Ask</button></div>`).join('')}
+function downloadSuccess(){const d=successData();downloadText('kadaiclick-success-report.txt',`KadaiClick client success report (on-device preview)\nReal orders: ${d.orders}\nDelivered: ${d.delivered}\nOrder value: ${inr(d.value)}\nApproved reviews: ${d.reviews}\nNo invented results.`)}
+const _go=go;go=function(s){_go(s);
+ if(s==='more')renderMore();if(s==='p5')renderP5();if(s==='p6')renderTickets();
+ if(s==='p7')renderShops();if(s==='p8')renderDraft();if(s==='p9'){renderPartners();renderTeam();renderIncome()}
+ if(s==='p10')renderIndia();if(s==='p12'){renderAuto();renderRenewals();renderSuccess()}};
+/* init phase5-12 */
+renderMore();toggleDark(localStorage.getItem('kc_dark')==='1');setLang(localStorage.getItem('kc_lang')||'en');
+['f-shop','f-area','f-phone','f-type'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',saveDraft)});
+(function(){const d=load('kc_draft',null);if(d){if($('f-shop')&&!$('f-shop').value)$('f-shop').value=d.shop||'';if($('f-area'))$('f-area').value=d.area||'';if($('f-phone'))$('f-phone').value=d.phone||''}})();
+if(location.hash==='#more')go('more');
+
+</script></body></html>

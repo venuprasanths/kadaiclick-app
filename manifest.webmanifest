@@ -1,0 +1,56 @@
+{
+ "background_color": "#0B1116",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "192x192",
+   "src": "icons/icon-192.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "any maskable",
+   "sizes": "512x512",
+   "src": "icons/icon-512.png",
+   "type": "image/png"
+  }
+ ],
+ "name": "KadaiClick.in — Your Shop, Online!",
+ "scope": ".",
+ "short_name": "KadaiClick",
+ "start_url": ".",
+ "theme_color": "#FFB703",
+ "lang": "en",
+ "shortcuts": [
+  {
+   "name": "Free Demo",
+   "url": ".#demo",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "More Features",
+   "url": ".#more",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Login",
+   "url": ".#login",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

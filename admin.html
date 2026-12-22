@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>KadaiClick Admin — Phase 5-12 (local preview)</title>
+<style>
+:root{--yellow:#FFB703;--orange:#FF8A00;--green:#128C4A}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Roboto,sans-serif;margin:0;background:#0B1116;color:#FFF7E8;padding:18px;font-size:16px}
+main{max-width:760px;margin:auto}.card{background:#121A21;border-radius:16px;padding:16px;margin:12px 0}
+input,select,textarea{padding:12px;border-radius:10px;border:1px solid #33404d;width:100%;margin:6px 0;background:#0B1116;color:#FFF7E8;font-size:16px}
+label{font-weight:700;font-size:14px}a{color:var(--yellow);font-weight:700}
+button{padding:13px 16px;border:0;border-radius:12px;background:var(--yellow);color:#14102B;font-weight:800;cursor:pointer;margin:4px 4px 4px 0;font-size:15px}
+button.green{background:var(--green);color:#fff}button.ghost{background:#1d2933;color:#FFF7E8}button.danger{background:#3a1717;color:#ffb4b4}
+.badge{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.badge.sample{background:var(--orange);color:#14102B}.badge.pend{background:#33404d}
+.note{background:#241a05;border:2px dashed var(--orange);border-radius:14px;padding:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}small{color:#b9c4ce}
+</style></head><body><main>
+<h1>KadaiClick Admin — Phase 5-12</h1>
+<p class="note">⚠️ Local preview only: orders and reviews from this phone/browser are shown. For real customer orders on your phone, secure admin login + Firebase must be connected (your Google login approval is needed). Customer login methods in Phase 5-12: Google, WhatsApp code, email, guest. Never share this page link as a secure admin panel.</p>
+<input id="q" placeholder="Search shop / area / phone / order id" oninput="render()">
+<select id="filter" onchange="render()"><option value="">All statuses</option></select>
+<button class="ghost" onclick="exportData()">⬇ Export orders + reviews (JSON)</button>
+<p id="msg" style="color:#7ee2a8;font-weight:700"></p>
+<h2>Orders</h2><div id="list"></div>
+<h2>Reviews — approval</h2><div id="rlist"></div>
+
+<h2>📊 Analytics (this device preview)</h2><div id="analyticsBox"></div>
+<button class="ghost" onclick="clearAnalytics()">Clear analytics events</button>
+
+<h2>🏷️ Coupons</h2><div id="couponList"></div>
+<div class="card"><b>Add coupon</b>
+ <label>Code</label><input id="nc-code" placeholder="e.g. PONGAL200" style="text-transform:uppercase">
+ <div class="row"><div><label>Type</label><select id="nc-type"><option value="percent">Percent %</option><option value="flat">Flat ₹</option></select></div>
+ <div><label>Value</label><input id="nc-value" type="number" min="1" placeholder="10"></div></div>
+ <div class="row"><div><label>Minimum plan ₹</label><input id="nc-min" type="number" min="0" value="0"></div>
+ <div><label>Expiry date</label><input id="nc-expiry" type="date"></div></div>
+ <label>Note shown to customer</label><input id="nc-note" placeholder="e.g. Pongal offer — ₹200 off">
+ <button class="green" onclick="addCoupon()">Add coupon</button>
+ <p><small>Real coupons/discounts need Venu's approval before customers see them. SAMPLE coupons are for testing.</small></p></div>
+
+<h2>🎁 Referrals</h2><div id="refBox"></div>
+<div class="card"><b>Referral reward text (shown in app)</b>
+ <input id="ref-reward" placeholder="e.g. You and your friend each get ₹200 off your next plan">
+ <button class="green" onclick="saveRefReward()">Save reward text</button>
+ <p><small>Set the real reward only after Venu approves the amount.</small></p></div>
+
+<h2>🔔 Send notification (this device preview)</h2>
+<div class="card">
+ <label>Title</label><input id="nb-title" placeholder="e.g. New offer for salons">
+ <label>Message</label><textarea id="nb-body" rows="2"></textarea>
+ <button class="green" onclick="broadcast()">Send to app notification centre</button>
+ <p><small>Preview: appears in the app on this phone/browser. Real push to all customers needs Firebase Cloud Messaging + approval.</small></p></div>
+
+<h2>💬 Chat support — latest conversation (this device)</h2><div id="chatBox"></div>
+</main>
+<script>
+const STATUSES=['Demo requested','Demo sent','Confirmed','Advance paid','In progress','Delivered','Balance paid'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+STATUSES.forEach(s=>{const o=document.createElement('option');o.textContent=s;$('filter').appendChild(o)});
+
+function render(){
+ const q=$('q').value.toLowerCase(),f=$('filter').value;
+ const os=load('kc2_orders',[]);
+ const list=os.filter(o=>(!f||o.status===f)&&JSON.stringify(o).toLowerCase().includes(q));
+ $('list').innerHTML=list.length?list.map(o=>{const i=os.indexOf(o);return `<div class="card">
+  <span class="badge ${o.sample?'sample':''}">${o.sample?'SAMPLE · ':''}${esc(o.status)}</span>
+  <h3>${esc(o.shop)} <small>${esc(o.id)}</small></h3>
+  <p>${esc(o.type)} · ${esc(o.area)} · ${esc(o.phone)} · ${esc(o.plan)} · Total ${inr(o.total)}<br>
+  <small>${new Date(o.at).toLocaleString('en-IN')} · owner: ${esc(o.owner||'guest')}</small></p>
+  <p><a href="tel:+91${esc(o.phone)}">Call</a> · <a href="https://wa.me/91${esc(o.phone)}?text=${encodeURIComponent('Hello, about your KadaiClick order '+o.id)}" target="_blank" rel="noopener">WhatsApp customer</a></p>
+  <label>Status (customer sees this in tracking)</label>
+  <select id="st-${i}">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
+  <div class="row"><div><label>Advance ₹</label><input id="adv-${i}" type="number" min="0" value="${+o.advance||0}"></div>
+  <div><label>Balance ₹</label><input id="bal-${i}" type="number" min="0" value="${+o.balance||0}"></div></div>
+  <label>Demo / website link</label><input id="demo-${i}" placeholder="https://…" value="${esc(o.demoLink||'')}">
+  <label>Payment link (secure gateway link)</label><input id="pay-${i}" placeholder="https://…" value="${esc(o.payLink||'')}">
+  <label>Notes</label><textarea id="notes-${i}" rows="2">${esc(o.notes||'')}</textarea>
+  <label>Follow-up date</label><input id="fu-${i}" type="date" value="${esc(o.followup||'')}">
+  <button class="green" onclick="saveOrder(${i})">Save order</button>
+  <button class="ghost" onclick="sendPayWa(${i})">Send payment link on WhatsApp</button>
+ </div>`}).join(''):'<p>No orders yet. Submit the demo form in the app, or create the SAMPLE order in the Orders tab.</p>';
+
+ const rs=load('kc2_reviews',[]);
+ $('rlist').innerHTML=rs.length?rs.map((r,i)=>`<div class="card">
+  <span class="badge ${r.status==='Approved'?'':r.status==='Pending'?'pend':'sample'}">${esc(r.status)}</span>
+  ${r.sample?'<span class="badge sample">SAMPLE</span>':''}
+  <p><b>${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</b> “${esc(r.text)}”<br>
+  <small>${esc(r.name)} · ${esc(r.shop)} · order ${esc(r.orderId)} · ${new Date(r.at).toLocaleString('en-IN')}</small></p>
+  ${r.status!=='Approved'?`<button class="green" onclick="setReview(${i},'Approved')">Approve — show in app</button>`:''}
+  ${r.status!=='Rejected'?`<button class="ghost" onclick="setReview(${i},'Rejected')">Reject</button>`:''}
+  <button class="danger" onclick="delReview(${i})">Delete</button>
+ </div>`).join(''):'<p>No reviews yet. Reviews appear here for approval after a delivered order.</p>';
+}
+function validLink(v){return !v||/^https:\/\//i.test(v)}
+function saveOrder(i){const os=load('kc2_orders',[]),o=os[i];if(!o)return;
+ const demo=$('demo-'+i).value.trim(),pay=$('pay-'+i).value.trim();
+ if(!validLink(demo)||!validLink(pay)){$('msg').textContent='Links must start with https://';return}
+ const st=$('st-'+i).value;
+ if(st!==o.status){o.status=st;o.history=o.history||[];o.history.push({s:st,at:new Date().toISOString()})}
+ o.advance=Math.max(0,+$('adv-'+i).value||0);o.balance=Math.max(0,+$('bal-'+i).value||0);
+ o.demoLink=demo;o.payLink=pay;o.notes=$('notes-'+i).value;o.followup=$('fu-'+i).value;
+ save('kc2_orders',os);$('msg').textContent='Saved ✓ '+o.id+' — '+o.status;render()}
+function sendPayWa(i){const o=load('kc2_orders',[])[i];if(!o)return;
+ const pay=$('pay-'+i).value.trim()||o.payLink;
+ if(!pay){$('msg').textContent='First paste the payment link and Save.';return}
+ const idx=STATUSES.indexOf(o.status);
+ const due=idx<3?`Advance ${inr(o.advance)}`:`Balance ${inr(o.balance)}`;
+ window.open(`https://wa.me/91${o.phone}?text=${encodeURIComponent(`Hello, your KadaiClick payment link for order ${o.id} (${due}): ${pay}`)}`,'_blank')}
+function setReview(i,v){const rs=load('kc2_reviews',[]);rs[i].status=v;save('kc2_reviews',rs);
+ $('msg').textContent='Review '+v.toLowerCase()+' ✓';render()}
+function delReview(i){const rs=load('kc2_reviews',[]);rs.splice(i,1);save('kc2_reviews',rs);render()}
+function exportData(){const data={exportedAt:new Date().toISOString(),orders:load('kc2_orders',[]),reviews:load('kc2_reviews',[]),events:load('kc3_events',[]),coupons:load('kc3_coupons',[]),notifications:load('kc3_notifs',[]),chat:load('kc3_chat',[])};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='kadaiclick-phase4-export.json';a.click();URL.revokeObjectURL(a.href)}
+
+/* ===== Phase 5-12 admin ===== */
+function countEv(ev){return load('kc3_events',[]).filter(e=>e.ev===ev).length}
+function renderPhase3(){
+ const screens=['home','work','plans','demo','orders','help','chat','coupons','referral','notifications'];
+ const max=Math.max(1,...screens.map(s=>countEv('screen_'+s)));
+ $('analyticsBox').innerHTML=`<div class="card">
+  <p><b>${countEv('demo_submit')}</b> demo requests · <b>${countEv('whatsapp_click')}</b> WhatsApp taps ·
+  <b>${countEv('plan_pick')}</b> plan picks · <b>${countEv('coupon_apply')}</b> coupons applied ·
+  <b>${countEv('referral_share')}</b> referral shares · <b>${countEv('chat_send')}</b> chat questions ·
+  <b>${load('kc3_events',[]).length}</b> total events</p>
+  ${screens.map(s=>`<p style="margin:6px 0"><b>${s}</b> — ${countEv('screen_'+s)}
+   <span style="display:inline-block;vertical-align:middle;height:12px;border-radius:999px;background:var(--yellow);width:${Math.round(countEv('screen_'+s)/max*180)}px"></span></p>`).join('')}
+  <p><small>On-device preview analytics. Real multi-customer analytics: Firebase / Google Analytics after approval.</small></p></div>`;
+
+ const cs=load('kc3_coupons',[]);
+ $('couponList').innerHTML=cs.length?cs.map((c,i)=>`<div class="card">
+  <span class="badge ${c.sample?'sample':''}">${c.sample?'SAMPLE · ':''}${c.used?'USED':c.active?'ACTIVE':'INACTIVE'}</span>
+  <h3>${esc(c.code)}</h3><p>${c.type==='percent'?c.value+'% off':inr(c.value)+' off'}${c.min?' · min '+inr(c.min):''}${c.expiry?' · until '+esc(c.expiry):''}<br><small>${esc(c.note||'')}</small></p>
+  <button class="ghost" onclick="toggleCoupon(${i})">${c.active?'Deactivate':'Activate'}</button>
+  <button class="danger" onclick="delCoupon(${i})">Delete</button></div>`).join('')
+ :'<p>No coupons yet. Open the app once to seed SAMPLE coupons, or add one below.</p>';
+
+ const os=load('kc2_orders',[]),refs=os.filter(o=>o.referredBy);
+ const byCode={};refs.forEach(o=>{byCode[o.referredBy]=(byCode[o.referredBy]||0)+1});
+ $('refBox').innerHTML=`<div class="card"><p><b>${refs.length}</b> order(s) came with a referral code (this device).</p>
+  ${Object.keys(byCode).length?Object.entries(byCode).map(([k,v])=>`<p>${esc(k)} — ${v} order(s)</p>`).join(''):'<p><small>No referral orders yet.</small></p>'}
+  ${refs.map(o=>`<p><small>${esc(o.id)} · ${esc(o.shop)} · code ${esc(o.referredBy)} · ${esc(o.status)}</small></p>`).join('')}</div>`;
+ const rw=localStorage.getItem('kc3_ref_reward');if(rw)$('ref-reward').value=rw;
+
+ const ms=load('kc3_chat',[]);
+ $('chatBox').innerHTML=ms.length?`<div class="card">${ms.slice(-20).map(m=>
+  `<p><b>${m.from==='me'?'Customer':'Bot'}:</b> ${esc(m.text)}<br><small>${new Date(m.at).toLocaleString('en-IN')}</small></p>`).join('')}
+  <p><small>Preview: chat on this device only. Live human chat needs a backend (Firebase) after approval; today humans reply on WhatsApp.</small></p></div>`
+ :'<p>No chat messages yet on this device.</p>';
+}
+function addCoupon(){const code=$('nc-code').value.trim().toUpperCase(),value=+$('nc-value').value;
+ if(!/^[A-Z0-9]{3,20}$/.test(code)){$('msg').textContent='Coupon code: 3–20 letters/numbers, no spaces.';return}
+ if(!value||value<1){$('msg').textContent='Enter a coupon value.';return}
+ const cs=load('kc3_coupons',[]);
+ if(cs.some(c=>c.code===code)){$('msg').textContent='Coupon code already exists.';return}
+ cs.unshift({code:code,type:$('nc-type').value,value:value,min:Math.max(0,+$('nc-min').value||0),
+  expiry:$('nc-expiry').value,active:true,sample:false,used:false,note:$('nc-note').value.trim()});
+ save('kc3_coupons',cs);$('msg').textContent='Coupon added ✓ '+code;renderPhase3()}
+function toggleCoupon(i){const cs=load('kc3_coupons',[]);cs[i].active=!cs[i].active;save('kc3_coupons',cs);renderPhase3()}
+function delCoupon(i){const cs=load('kc3_coupons',[]);cs.splice(i,1);save('kc3_coupons',cs);renderPhase3()}
+function saveRefReward(){localStorage.setItem('kc3_ref_reward',$('ref-reward').value.trim());
+ $('msg').textContent='Referral reward text saved ✓'}
+function broadcast(){const t=$('nb-title').value.trim(),b=$('nb-body').value.trim();
+ if(!t||!b){$('msg').textContent='Enter notification title and message.';return}
+ const ns=load('kc3_notifs',[]);
+ ns.unshift({id:'N-'+Date.now().toString(36),title:t,body:b,type:'offers',at:new Date().toISOString(),read:false});
+ save('kc3_notifs',ns.slice(0,50));$('msg').textContent='Notification sent to app centre ✓ (this device preview)'}
+function clearAnalytics(){if(!confirm('Clear analytics events on this device?'))return;
+ localStorage.removeItem('kc3_events');renderPhase3();$('msg').textContent='Analytics cleared ✓'}
+render();renderPhase3();
+</script>
+<section style="max-width:760px;margin:16px auto;padding:0 16px 40px;font-family:system-ui">
+<h2>Phase 5–12 admin preview</h2>
+<p>Local preview only — reads data saved in this browser. Real multi-customer admin needs Firebase + Venu approval.</p>
+<div id="p512admin"></div></section>
+<script>
+(function(){const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const orders=load('kc2_orders',[]).filter(o=>!o.sample);
+const income=orders.reduce((s,o)=>s+(+o.total||0),0);
+const rows=(title,items,fmt)=>'<h3>'+title+' ('+items.length+')</h3>'+(items.length?items.map(fmt).join(''):'<p>None yet.</p>');
+document.getElementById('p512admin').innerHTML=
+'<p><b>Real order value on this device:</b> ₹'+income.toLocaleString('en-IN')+' · SAMPLE excluded</p>'+
+rows('Support tickets',load('kc_tickets',[]),t=>'<p><b>'+esc(t.id)+'</b> '+esc(t.status)+' — '+esc(t.subject)+'</p>')+
+rows('Campaign previews',load('kc_campaigns',[]),c=>'<p>'+esc(c.title)+' — '+esc(c.msg)+'</p>')+
+rows('Partner interest',load('kc_partners',[]),p=>'<p>'+esc(p.name)+' · '+esc(p.phone)+'</p>')+
+rows('Team roles',load('kc_team',[]),t=>'<p>'+esc(t.name)+' · '+esc(t.role)+'</p>')+
+rows('Renewal reminders',load('kc_renewals',[]),r=>'<p>'+esc(r.item)+' · '+esc(r.date)+'</p>');
+})();
+</script>
+</body></html>
